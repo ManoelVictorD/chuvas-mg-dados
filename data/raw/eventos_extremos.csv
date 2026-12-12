@@ -1,0 +1,7 @@
+data,local,descricao,acumulado_mm,janela,fonte_id
+2026-02-24,Juiz de Fora,maior chuva diária registrada na estação no desastre da Zona da Mata,138.6,1 dia,inmet-jf-fev-2026
+2026-02-24,Juiz de Fora (Cidade Universitária),pluviômetro CEMADEN no desastre da Zona da Mata,221.72,48 horas,cemaden-jf-fev-2026
+2026-11-28,Poços de Caldas,temporal com alagamentos e enxurradas; emergência decretada em 29/11,120,cerca de 2 horas,prefeitura-pocos-2026-11-29
+2026-11-29,Juiz de Fora,temporal com mais de 60% do volume na primeira hora,117,cerca de 3 horas,pjf-2026-11-30
+2026-11-29,Juiz de Fora (Campo Alegre/Niterói),maior acumulado da madrugada de 29/11,121.4,1 madrugada,pjf-2026-11-30
+2026-12-10,Belo Horizonte (Regional Oeste),chuva entre 18h de 09/12 e 6h de 10/12,60,12 horas,defesa-civil-bh-2026-12-10

@@ -1,0 +1,5 @@
+# Dependências de runtime — versões fixas (lockfile simples).
+# Ambiente verificado em 2026-12-12 (Python 3.12).
+duckdb==2.0.1
+polars==2.2.0
+pyarrow==26.0.1

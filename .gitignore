@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Artefatos gerados (reconstruíveis a partir de data/raw/)
+data/processed/chuvas.duckdb
+sbom.json
+report_json.json
+
+# Sistema
+.DS_Store

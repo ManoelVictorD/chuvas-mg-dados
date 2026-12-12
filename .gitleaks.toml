@@ -1,0 +1,5 @@
+# Gitleaks — estende a configuração padrão (baseline A51).
+# Sem [extend] useDefault = true, este arquivo SUBSTITUIRIA a config padrão
+# por zero regras: o scan ficaria verde sem detectar nada.
+[extend]
+useDefault = true

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Metodologia — Chuvas em MG 2026</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><div class="wrap">
+<p class="kicker">Chuvas em MG 2026</p>
+<h1>Metodologia</h1>
+<p class="meta"><a href="index.html">voltar ao dashboard</a></p>
+</div></header>
+<main class="wrap"><section class="aba ativa">
+
+<h2>De onde vêm os números</h2>
+<p>Os balanços da temporada 2026/2027 são os publicados pela Coordenadoria Estadual de Defesa Civil de Minas Gerais desde 1º de outubro de 2026, transcritos de forma fiel para <code>data/raw/balancos.csv</code> — inclusive os valores aproximados, como publicados (“2,8 mil desalojados” vira 2800, com a coluna <code>precisao</code> registrando que é aproximado). Campo vazio significa “não publicado naquele balanço”, nunca zero.</p>
+<p>Os acumulados de chuva vêm do INMET (boletins do 5º Distrito de Meteorologia) e das Defesas Civis municipais (Juiz de Fora, Contagem, Belo Horizonte, Poços de Caldas), sempre com estação e recorte exatos. Alertas são do INMET, do CEMADEN e da Defesa Civil estadual. O desastre da Zona da Mata (fevereiro de 2026) entra como contexto da temporada anterior.</p>
+<h2>Camadas (medallion)</h2>
+<ul>
+<li><strong>Bronze</strong> — CSVs brutos versionados em <code>data/raw/</code>, com manifesto de linhas e registro de fontes.</li>
+<li><strong>Silver</strong> — validação de contrato com falha fechada (colunas, nulos, datas, faixas, fonte existente, URL HTTPS) e tipagem no DuckDB.</li>
+<li><strong>Gold</strong> — métricas calculadas por Polars e conferidas pelas mesmas agregações em SQL no DuckDB (<code>scripts/analyze.py</code> falha se os motores discordarem). Relatório, dashboard e notebook leem só da camada Gold.</li>
+</ul>
+<h2>A regra das divergências</h2>
+<p>Quando duas fontes divergem — ou um número não tem confirmação — ele vai para <code>data/raw/a_verificar.csv</code> e <strong>não</strong> aparece como fato no relatório nem no dashboard. Exemplo: o total de afetados do balanço de 01/12/2026 (cerca de 11 mil) é incompatível com os 289 mil de 18/11 e os cerca de 500 mil de 07/12; ele fica registrado como divergência e fora do gráfico, salvo se você marcar a caixa no dashboard.</p>
+<h2>Limites honestos</h2>
+<ul>
+<li>Decreto de situação de emergência mede dano registrado e decisão administrativa, não volume de chuva.</li>
+<li>Acumulado de uma estação não representa o município inteiro, e muito menos o estado.</li>
+<li>Os balanços são fotografias em datas diferentes; a comparação entre anos usa recortes próximos, não idênticos — isso está dito onde a comparação aparece.</li>
+<li>A temporada 2026/2027 vai até 31/03/2027: este dataset é uma fotografia de 12/12/2026, não o balanço final.</li>
+</ul>
+<h2>Reproduzir</h2>
+<p><code>pip install -r requirements-dev.txt</code>, depois <code>python scripts/build_dataset.py</code>, <code>python scripts/analyze.py</code> e <code>python -m pytest -q</code>. O notebook em <code>notebooks/chuvas-mg-2026.ipynb</code> executa a análise inteira do zero.</p>
+</section></main>
+<footer><div class="wrap">chuvas-mg-dados · dados públicos com fonte citada · licença MIT</div></footer>
+</body>
+</html>

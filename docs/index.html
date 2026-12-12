@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Dashboard interativo: período chuvoso em Minas Gerais em 2026 — balanços da Defesa Civil MG, acumulados INMET, alertas CEMADEN e divergências documentadas.">
+<title>Chuvas em MG 2026 — dashboard</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="kicker">Dashboard · Análise de dados · Minas Gerais</p>
+    <h1>Chuvas em <span>MG 2026</span></h1>
+    <p class="sub">A temporada chuvosa 2026/2027 desde 1º de outubro de 2026, pelos balanços da Defesa Civil de Minas Gerais — com acumulados do INMET, alertas do CEMADEN e as divergências entre fontes à mostra.</p>
+    <p class="meta"><span id="versao">dataset v1.0.0</span> · <span id="gerado">gerado em 2026-12-12</span> · <a href="https://github.com/ManoelVictorD/chuvas-mg-dados">código e dados no GitHub</a></p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="kpis" aria-label="Indicadores principais">
+    <div class="kpi"><div class="n" id="kpi-emergencia">—</div><div class="l">municípios em emergência (último balanço)</div></div>
+    <div class="kpi"><div class="n" id="kpi-mortes">—</div><div class="l">mortes na temporada</div></div>
+    <div class="kpi verde"><div class="n" id="kpi-afetados">—</div><div class="l">pessoas afetadas (aproximado)</div></div>
+    <div class="kpi verde"><div class="n" id="kpi-desalojados">—</div><div class="l">desalojados</div></div>
+    <div class="kpi"><div class="n" id="kpi-crescimento">—</div><div class="l">crescimento dos decretos desde 03/11</div></div>
+    <div class="kpi verde"><div class="n" id="kpi-recorde">—</div><div class="l">novembro em Juiz de Fora vs normal</div></div>
+  </section>
+
+  <nav class="tabs" aria-label="Seções do dashboard">
+    <button class="tab ativa" data-aba="balancos" type="button">Balanços</button>
+    <button class="tab" data-aba="regioes" type="button">Regiões e mortes</button>
+    <button class="tab" data-aba="chuva" type="button">Chuva vs normal</button>
+    <button class="tab" data-aba="alertas" type="button">Alertas e eventos</button>
+    <button class="tab" data-aba="divergencias" type="button">Divergências</button>
+  </nav>
+
+  <section id="aba-balancos" class="aba ativa">
+    <h2>Municípios em emergência, balanço a balanço</h2>
+    <div class="controles">
+      <label for="metrica">Métrica:</label>
+      <select id="metrica">
+        <option value="municipios_emergencia">municípios em emergência</option>
+        <option value="desalojados">desalojados</option>
+        <option value="afetados">afetados</option>
+        <option value="eventos_adversos">eventos adversos</option>
+      </select>
+      <label><input type="checkbox" id="incluir-divergente"> incluir o balanço divergente de 01/12 nos afetados</label>
+    </div>
+    <div id="grafico-balancos" class="grafico"></div>
+    <p class="nota">Fonte: balanços da Defesa Civil MG transcritos em <code>data/raw/balancos.csv</code>. Valores aproximados como publicados. O total de afetados de 01/12 (cerca de 11 mil) diverge da série — por isso ele fica fora do gráfico até você marcar a caixa.</p>
+    <table id="tabela-balancos"><thead><tr><th>Balanço</th><th>Emergência</th><th>Eventos</th><th>Mortes</th><th>Desalojados</th><th>Desabrigados</th><th>Afetados</th></tr></thead><tbody></tbody></table>
+    <div class="aviso">
+      <h3>Leitura</h3>
+      <p>Os decretos mais que quadruplicaram em cinco semanas, antes do auge do verão. Decreto mede dano registrado e decisão administrativa — não é pluviômetro. Quem lê só o decreto subestima onde choveu sem decretar.</p>
+    </div>
+  </section>
+
+  <section id="aba-regioes" class="aba">
+    <h2>Onde a emergência se concentra</h2>
+    <p>Os 28 municípios do balanço de 18/11/2026, por região. A Zona da Mata lidera — a mesma região do desastre de fevereiro de 2026 (73 mortes).</p>
+    <div id="grafico-regioes" class="grafico"></div>
+    <div class="controles">
+      <label for="filtro-regiao">Filtrar municípios por região:</label>
+      <select id="filtro-regiao"><option value="">todas</option></select>
+    </div>
+    <table id="tabela-municipios"><thead><tr><th>Município</th><th>Região</th></tr></thead><tbody></tbody></table>
+    <h3>As mortes da temporada</h3>
+    <table id="tabela-mortes"><thead><tr><th>Data</th><th>Município</th><th>Região</th><th>Circunstância</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section id="aba-chuva" class="aba">
+    <h2>Acumulado contra a normal climatológica</h2>
+    <div class="controles">
+      <label for="ordenar-chuva">Ordenar por:</label>
+      <select id="ordenar-chuva">
+        <option value="pct">% da normal (maior primeiro)</option>
+        <option value="mm">acumulado em mm (maior primeiro)</option>
+        <option value="local">local (A–Z)</option>
+      </select>
+    </div>
+    <div id="grafico-chuva" class="grafico"></div>
+    <table id="tabela-chuva"><thead><tr><th>Local</th><th>Estação</th><th>Período</th><th>Acumulado</th><th>Normal</th><th>% da normal</th></tr></thead><tbody></tbody></table>
+    <p class="nota">Acumulado local não é média estadual: a chuva varia entre municípios e entre bairros. Cada linha cita estação e recorte exatos.</p>
+  </section>
+
+  <section id="aba-alertas" class="aba">
+    <h2>Alertas e eventos extremos</h2>
+    <table id="tabela-alertas"><thead><tr><th>Data</th><th>Órgão</th><th>Tipo</th><th>Abrangência</th><th>Detalhe</th></tr></thead><tbody></tbody></table>
+    <h3>Eventos extremos registrados</h3>
+    <table id="tabela-eventos"><thead><tr><th>Data</th><th>Local</th><th>Acumulado</th><th>Janela</th><th>Descrição</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section id="aba-divergencias" class="aba">
+    <h2>Divergências e o que não foi verificado</h2>
+    <p>Este projeto não escolhe o número mais bonito. Item desta tabela é pendência — não use como fato.</p>
+    <table id="tabela-divergencias"><thead><tr><th>Item</th><th>Status</th><th>O que diverge</th></tr></thead><tbody></tbody></table>
+  </section>
+
+  <section class="links">
+    <h2>Continue</h2>
+    <ul>
+      <li><a href="metodologia.html">Metodologia</a> — como o dataset é construído e validado</li>
+      <li><a href="fontes.html">Fontes</a> — registro completo com URL e data de acesso</li>
+      <li><a href="https://github.com/ManoelVictorD/chuvas-mg-dados">Repositório</a> — dados, notebook reproduzível e relatório</li>
+    </ul>
+  </section>
+</main>
+<footer><div class="wrap">chuvas-mg-dados · dados públicos (Defesa Civil MG, INMET, CEMADEN, prefeituras) · sem analytics, sem cookies, sem requisição externa · licença MIT</div></footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

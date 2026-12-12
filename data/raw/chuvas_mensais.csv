@@ -1,0 +1,12 @@
+local,estacao,periodo,acumulado_mm,normal_mm,observacao,fonte_id
+Juiz de Fora,Bandeirantes (Defesa Civil municipal),2026-11,451.8,236.2,novembro mais chuvoso da história do município,pjf-2026-12-01
+Juiz de Fora,INMET Zona Oeste,2026-11,437.2,,segundo maior acumulado regional de novembro,pjf-2026-12-01
+Juiz de Fora,Rio Paraibuna (Região Central),2026-11,433.0,,acumulado de novembro,pjf-2026-12-01
+Contagem,Defesa Civil municipal,2026-11 ate 24/11,571.4,236.0,mais que o dobro da média histórica do mês,prefeitura-contagem-2026-11-24
+Belo Horizonte,Regional Centro-Sul,2026-11 ate 26/11,396.2,236.0,167.9% da média esperada para novembro,defesa-civil-bh-2026-11-26
+Belo Horizonte,Pampulha,2026-11 ate 26/11,365.0,236.0,acumulado até 26/11,defesa-civil-bh-2026-11-26
+Belo Horizonte,Regional Oeste,2026-11 ate 26/11,354.8,236.0,acumulado até 26/11,defesa-civil-bh-2026-11-26
+Belo Horizonte,Santo Agostinho (convencional INMET),2026-11-01 a 2026-11-26,271.1,236.0,14.9% acima da climatologia mensal,inmet-boletim-2026-11-27
+Belo Horizonte,Santo Agostinho (convencional INMET),2026-09,86.7,49.2,setembro mais chuvoso desde 2010 na capital,inmet-boletim-set-2026
+Belo Horizonte,Regional Barreiro,2026-12-01 a 2026-12-10,160.7,339.1,47.4% do esperado para todo o mês de dezembro,defesa-civil-2026-12-11
+Juiz de Fora,INMET,2026-02,752.4,184.8,fevereiro mais chuvoso da história do município,inmet-jf-fev-2026

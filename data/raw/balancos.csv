@@ -1,0 +1,8 @@
+data_balanco,municipios_emergencia,eventos_adversos,municipios_com_eventos,mortes,desalojados,desabrigados,afetados,precisao,fonte_id
+2026-11-03,16,41,37,2,1000,,218000,aproximado,defesa-civil-2026-11-03
+2026-11-18,28,74,62,2,1500,93,289000,aproximado,defesa-civil-2026-11-18
+2026-12-01,56,,,3,2700,197,11000,aproximado,defesa-civil-2026-12-01
+2026-12-07,63,,,3,3000,260,500000,aproximado,defesa-civil-2026-12-07
+2026-12-08,63,146,122,4,2800,260,500000,aproximado,defesa-civil-2026-12-08
+2026-12-10,68,,,5,2800,267,503000,aproximado,defesa-civil-2026-12-10
+2026-12-11,70,152,128,5,2800,263,503000,aproximado,defesa-civil-2026-12-11

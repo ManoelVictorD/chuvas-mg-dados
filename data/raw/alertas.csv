@@ -1,0 +1,5 @@
+data,orgao,tipo,abrangencia,detalhe,fonte_id
+2026-12-08,INMET,alerta de tempestade,749 municípios (87.8% dos 853 de MG),chuva forte com ventos e granizo,inmet-alerta-2026-12-08
+2026-12-11,INMET,alerta amarelo de tempestade,663 municípios,20 a 30 mm/h ou até 50 mm/dia; ventos de 40 a 60 km/h,inmet-alerta-2026-12-11
+2026-12-11,CEMADEN,risco hidrológico moderado,Região Geográfica Intermediária de Juiz de Fora (MG),possibilidade de enxurradas e alagamentos urbanos,cemaden-risco-2026-12-11
+2026-12-09,Defesa Civil MG,alerta extremo de deslizamento,17 cidades incluindo Belo Horizonte,risco muito alto de deslizamentos até 10/12 às 1h30,defesa-civil-alerta-2026-12-09
