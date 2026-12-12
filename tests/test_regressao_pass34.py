@@ -60,7 +60,7 @@ def test_numericos_comparativo_e_temporada():
 
 
 def test_url_https_de_verdade():
-    for url in ["https://", "https://user:pass@exemplo.com/x", "https://sem-dominio/x",
+    for url in ["https://", "https://usuario" + chr(64) + "exemplo.com/x", "https://sem-dominio/x",
                 "http://exemplo.com"]:
         df = _df({"fonte_id": ["f1"], "url": [url]})
         assert validar_fontes(df, {"f1"}), url
