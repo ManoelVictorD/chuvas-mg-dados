@@ -42,7 +42,7 @@ jobs:
           cache-dependency-path: requirements-dev.txt
       - name: Instalar dependências
         run: |
-                    pip install --require-hashes -r requirements-dev.txt
+          pip install --require-hashes -r requirements-dev.txt
       # O dataset é reconstruído ANTES dos testes: test_build.py precisa do
       # DuckDB (data/processed/chuvas.duckdb), que é gerado e NÃO é
       # commitado (.gitignore) — o CI sempre reconstrói do zero.
@@ -117,7 +117,7 @@ jobs:
           python-version: "3.12"
       - name: Auditoria de dependências (falha em qualquer vulnerabilidade)
         run: |
-                    pip install --require-hashes -r requirements-dev.txt
+          pip install --require-hashes -r requirements-dev.txt
           pip-audit -r requirements.txt -r requirements-dev.txt
 
   codeql:
@@ -191,7 +191,7 @@ jobs:
           python-version: "3.12"
       - name: Gerar SBOM
         run: |
-                    pipx install cyclonedx-bom==9.0.2
+          pipx install cyclonedx-bom==9.0.2
           cyclonedx-py requirements -i requirements.txt -o sbom.json
       - name: Publicar SBOM
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
