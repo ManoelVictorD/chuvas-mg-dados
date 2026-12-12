@@ -94,10 +94,10 @@ def validar_balancos(df: pl.DataFrame) -> list[str]:
             erros.append(f"balancos.csv: {coluna} não-inteiro")
         elif (valores.drop_nulls() < 0).any():
             erros.append(f"balancos.csv: {coluna} negativo")
-    mortes = df.sort("data_balanco")["mortes"].cast(pl.Int64).to_list()
+    mortes = df.sort("data_balanco")["mortes"].cast(pl.Int64, strict=False).drop_nulls().to_list()
     if mortes != sorted(mortes):
         erros.append("balancos.csv: mortes acumuladas não podem diminuir entre balanços")
-    emerg = df.sort("data_balanco")["municipios_emergencia"].cast(pl.Int64).to_list()
+    emerg = df.sort("data_balanco")["municipios_emergencia"].cast(pl.Int64, strict=False).drop_nulls().to_list()
     if emerg != sorted(emerg):
         erros.append("balancos.csv: municípios em emergência não podem diminuir na série")
     return erros
@@ -106,12 +106,12 @@ def validar_balancos(df: pl.DataFrame) -> list[str]:
 def validar_chuvas(df: pl.DataFrame, nome: str) -> list[str]:
     erros = []
     acumulado = df["acumulado_mm"].cast(pl.Float64, strict=False)
-    if acumulado.is_null().any() or (acumulado <= 0).any():
+    if acumulado.is_null().any() or not acumulado.is_finite().all() or (acumulado <= 0).any():
         erros.append(f"{nome}: acumulado_mm inválido (nulo, não-numérico ou <= 0)")
     if "normal_mm" in df.columns:
         normal = df["normal_mm"].cast(pl.Float64, strict=False)
         preenchidos = df["normal_mm"].is_not_null()
-        if (preenchidos & (normal.is_null() | (normal <= 0))).any():
+        if (preenchidos & (normal.is_null() | ~normal.is_finite() | (normal <= 0))).any():
             erros.append(f"{nome}: normal_mm inválido")
     return erros
 

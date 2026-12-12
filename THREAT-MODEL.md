@@ -36,10 +36,8 @@ pessoal, upload, pagamento nem Supabase. A20 (timeout/payload): N/A sem
 servidor. A24 (container): N/A sem Docker. A27 (domínio): N/A sem
 domínio próprio. A29 (PWA): N/A, não é PWA. A31/A37 (Supabase): N/A.
 A33 (descompactação): N/A, nada é extraído. A38/A40/A41 (operador e
-estação): nível do operador, fora do escopo do repo. A46 (fuzzing):
-N/A com motivo — a entrada é CSV versionado e validado por contrato com
-falha fechada; não há parser exposto a entrada não confiável em
-execução. A48 (modelo de ML): N/A, sem modelo.
+estação): nível do operador, fora do escopo do repo. A46 (fuzzing): fuzz determinístico em CI (tests/test_fuzz_validate.py +
+workflow fuzz.yml, auditoria 12/12/2026) contra a validação de CSV/datas. A48 (modelo de ML): N/A, sem modelo.
 
 ## Mapa OWASP Top 10:2025 (A30)
 
@@ -85,8 +83,7 @@ Vetores exercitados antes da publicação:
 
 ## Canary token (A49)
 
-Tripwire de detecção plantado no README (seção Segurança):
-criação do token tentada em 12/12/2026 via canarytokens.org e falhou por timeout de rede ("The read operation timed out", 4 tentativas); nova tentativa registrada no log do lote — a URL será plantada aqui assim que o token for criado
+Tripwire de detecção PLANTADA 12/12/2026 no README (seção Segurança): https://canarytokens.com/tags/iju44lhvh4i074nu7ax34n1zo/index.html — alerta para victorduarterabelo@gmail.com (tipo URL, nunca credencial).
 
 Acesso a essa URL dispara alerta ao mantenedor. Ela nunca deve ser
 acessada pela equipe do projeto — o valor está justamente em ninguém

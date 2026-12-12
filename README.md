@@ -101,7 +101,7 @@ actions.lock, Socket.dev, SBOM CycloneDX, OSSF Scorecard e ZAP DAST
 contra o site publicado. Detalhes em [`SECURITY.md`](SECURITY.md) e
 [`THREAT-MODEL.md`](THREAT-MODEL.md).
 
-Canary token (tripwire de detecção, baseline A49): criação do token tentada em 12/12/2026 via canarytokens.org e falhou por timeout de rede ("The read operation timed out", 4 tentativas); nova tentativa registrada no log do lote — a URL será plantada aqui assim que o token for criado
+Canary token (tripwire de detecção, baseline A49): PLANTADA 12/12/2026 — https://canarytokens.com/tags/iju44lhvh4i074nu7ax34n1zo/index.html — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento. Nunca acesse a URL plantada.
 
 ## Licença
 
