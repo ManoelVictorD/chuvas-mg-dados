@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Dashboard interativo: período chuvoso em Minas Gerais em 2026 — balanços da Defesa Civil MG, acumulados INMET, alertas CEMADEN e divergências documentadas.">
 <title>Chuvas em MG 2026 — dashboard</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -45,10 +46,10 @@
         <option value="afetados">afetados</option>
         <option value="eventos_adversos">eventos adversos</option>
       </select>
-      <label><input type="checkbox" id="incluir-divergente"> incluir o balanço divergente de 01/12 nos afetados</label>
+      <label><input type="checkbox" id="incluir-divergente"> incluir o balanço divergente nos afetados (ver divergências)</label>
     </div>
     <div id="grafico-balancos" class="grafico"></div>
-    <p class="nota">Fonte: balanços da Defesa Civil MG transcritos em <code>data/raw/balancos.csv</code>. Valores aproximados como publicados. O total de afetados de 01/12 (cerca de 11 mil) diverge da série — por isso ele fica fora do gráfico até você marcar a caixa.</p>
+    <p class="nota">Fonte: balanços da Defesa Civil MG transcritos em <code>data/raw/balancos.csv</code>. Valores aproximados como publicados. O total de afetados do balanço registrado como divergência (ver aba de divergências) fica fora do gráfico até você marcar a caixa.</p>
     <table id="tabela-balancos"><thead><tr><th>Balanço</th><th>Emergência</th><th>Eventos</th><th>Mortes</th><th>Desalojados</th><th>Desabrigados</th><th>Afetados</th></tr></thead><tbody></tbody></table>
     <div class="aviso">
       <h3>Leitura</h3>

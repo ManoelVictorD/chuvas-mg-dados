@@ -16,7 +16,11 @@ from chuvas_mg_dados.validate import RAW  # noqa: E402
 
 
 def main() -> int:
-    con = duckdb.connect(str(PROCESSED / "chuvas.duckdb"), read_only=True)
+    caminho_duck = PROCESSED / "chuvas.duckdb"
+    if not caminho_duck.exists():
+        print("DuckDB ausente — rode scripts/build_dataset.py antes.")
+        return 1
+    con = duckdb.connect(str(caminho_duck), read_only=True)
     try:
         duck_ultimo = con.execute(
             "SELECT municipios_emergencia, mortes FROM balancos "
@@ -26,19 +30,37 @@ def main() -> int:
         duck_chuva = con.execute(
             "SELECT local, pct_da_normal FROM vw_chuva_vs_normal "
             "WHERE pct_da_normal IS NOT NULL ORDER BY pct_da_normal DESC LIMIT 1").fetchone()
+        duck_total = con.execute("SELECT COUNT(*) FROM balancos").fetchone()[0]
     finally:
         con.close()
 
     balancos = pl.read_csv(RAW / "balancos.csv", infer_schema_length=0).sort("data_balanco")
+    if not len(balancos):
+        print("balancos.csv sem linhas — nada para comparar.")
+        return 1
+    if duck_ultimo is None or duck_chuva is None:
+        print("DuckDB vazio/sem chuva com normal — reconstrua com build_dataset.py.")
+        return 1
+    if duck_total != len(balancos):
+        print(
+            f"DuckDB desatualizado: {duck_total} balanços no banco, "
+            f"{len(balancos)} no CSV — reconstrua com build_dataset.py."
+        )
+        return 1
     polars_ultimo = (int(balancos["municipios_emergencia"][-1]), int(balancos["mortes"][-1]))
     municipios = pl.read_csv(RAW / "municipios_emergencia.csv", infer_schema_length=0)
     polars_regiao = [(r["regiao"], r["len"]) for r in
                      municipios.group_by("regiao").len()
                      .sort(["len", "regiao"], descending=[True, False]).iter_rows(named=True)]
     chuvas = pl.read_csv(RAW / "chuvas_mensais.csv", infer_schema_length=0).with_columns(
-        (pl.col("acumulado_mm").cast(pl.Float64) / pl.col("normal_mm").cast(pl.Float64) * 100)
+        (pl.col("acumulado_mm").cast(pl.Float64, strict=False)
+         / pl.col("normal_mm").cast(pl.Float64, strict=False) * 100)
         .round(1).alias("pct"))
-    topo = chuvas.sort("pct", descending=True, nulls_last=True).row(0, named=True)
+    com_pct = chuvas.filter(pl.col("pct").is_not_null() & pl.col("pct").is_finite())
+    if not len(com_pct):
+        print("chuvas_mensais.csv sem % da normal calculável.")
+        return 1
+    topo = com_pct.sort("pct", descending=True).row(0, named=True)
     polars_chuva = (topo["local"], topo["pct"])
 
     erros = []

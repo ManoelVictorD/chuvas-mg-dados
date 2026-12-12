@@ -133,6 +133,48 @@
       "mortes": 1
     }
   ],
+  "municipios_emergencia_lista": {
+    "data_balanco": "2026-11-18",
+    "total": 28,
+    "por_regiao": [
+      {
+        "regiao": "Zona da Mata",
+        "municipios": 9
+      },
+      {
+        "regiao": "Vale do Mucuri",
+        "municipios": 5
+      },
+      {
+        "regiao": "Vale do Jequitinhonha",
+        "municipios": 3
+      },
+      {
+        "regiao": "Vale do Rio Doce",
+        "municipios": 3
+      },
+      {
+        "regiao": "Central",
+        "municipios": 2
+      },
+      {
+        "regiao": "Norte de Minas",
+        "municipios": 2
+      },
+      {
+        "regiao": "Sul de Minas",
+        "municipios": 2
+      },
+      {
+        "regiao": "Alto Paranaíba",
+        "municipios": 1
+      },
+      {
+        "regiao": "Triângulo Mineiro",
+        "municipios": 1
+      }
+    ]
+  },
   "municipios_emergencia_2026_11_18": 28,
   "emergencia_por_regiao_2026_11_18": [
     {
@@ -320,6 +362,12 @@
     "mortes_zona_da_mata_fev_2026": 73,
     "desalojados_zona_da_mata": 5500,
     "ocorrencias_juiz_de_fora_fev_2026": 2936
+  },
+  "temporada_anterior_detalhes": {
+    "mortes_temporada_2025_2026_mg": "maior quantidade de mortes em período chuvoso em MG desde 2006",
+    "mortes_zona_da_mata_fev_2026": "65 em Juiz de Fora e 8 em Ubá; último corpo encontrado em Ubá em 17/03/2026",
+    "desalojados_zona_da_mata": "mais de 5500 pessoas desalojadas até 02/03/2026",
+    "ocorrencias_juiz_de_fora_fev_2026": "ocorrências registradas pela Defesa Civil até 01/03/2026"
   },
   "a_verificar_total": 10,
   "fontes_total": 24,

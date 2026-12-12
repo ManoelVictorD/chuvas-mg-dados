@@ -3,8 +3,12 @@
    X-Frame-Options/frame-ancestors; se a página for embutida em iframe
    de outra origem, ela se recusa a renderizar dentro do quadro. */
 if (window.top !== window.self) {
-  document.documentElement.textContent = "";
-  throw new Error("embutido em iframe");
+  try {
+    window.top.location.href = window.self.location.href;
+  } catch (e) {
+    /* iframe de outra origem: limpa sem lançar erro no console (A39) */
+    document.documentElement.textContent = "";
+  }
 }
 
 var D = window.DADOS;
@@ -96,13 +100,19 @@ function barrasHorizontais(itens, cor) {
   return svg + "</svg>";
 }
 
-/* Balanços */
+/* Balanços — data divergente derivada das divergências registradas
+   (item afetados_YYYY-MM-DD), nunca digitada no código. */
+var divergenteAfetados = null;
+(M.divergencias || []).forEach(function (d) {
+  var m = /^afetados_(\d{4}-\d{2}-\d{2})$/.exec(d.item || "");
+  if (m) divergenteAfetados = m[1];
+});
 function desenharBalancos() {
   var metrica = el("metrica").value;
   var incluirDivergente = el("incluir-divergente").checked;
   var itens = M.serie_balancos.filter(function (s) {
     if (s[metrica] == null) return false;
-    if (metrica === "afetados" && s.data_balanco === "2026-12-01" && !incluirDivergente) return false;
+    if (metrica === "afetados" && s.data_balanco === divergenteAfetados && !incluirDivergente) return false;
     return true;
   }).map(function (s) {
     return { rotulo: dataBr(s.data_balanco).slice(0, 5), valor: s[metrica] };
@@ -121,7 +131,8 @@ el("tabela-balancos").querySelector("tbody").innerHTML = M.serie_balancos.map(fu
 
 /* Regiões e mortes */
 el("grafico-regioes").innerHTML = barrasHorizontais(
-  M.emergencia_por_regiao_2026_11_18.map(function (r) {
+  (M.municipios_emergencia_lista ? M.municipios_emergencia_lista.por_regiao
+    : M.emergencia_por_regiao_2026_11_18).map(function (r) {
     return { rotulo: r.regiao, valor: r.municipios };
   }), "#B91C1C");
 var regioes = [];

@@ -7,6 +7,8 @@ emergência. Todo texto interpolado passa por escape HTML.
 from __future__ import annotations
 
 import html
+import math
+import re
 
 VERDE = "#166534"
 VERDE_CLARO = "#4ADE80"
@@ -24,15 +26,36 @@ def _fmt(valor: float) -> str:
     return f"{valor:,.0f}".replace(",", ".")
 
 
+_COR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
+
+
+def _validar(itens: list[dict], chave_valor: str, cor: str, largura: int) -> list[float]:
+    """Valor finito >= 0 e cor da allowlist — SVG nunca recebe lixo/script."""
+    if not _COR_RE.match(str(cor)):
+        raise ValueError(f"cor fora da allowlist #RRGGBB: {cor!r}")
+    if not isinstance(largura, int) or largura <= 0:
+        raise ValueError("largura deve ser inteiro positivo")
+    valores = []
+    for item in itens:
+        valor = float(item[chave_valor])
+        if not math.isfinite(valor) or valor < 0:
+            raise ValueError(f"valor de gráfico inválido: {valor!r}")
+        valores.append(valor)
+    return valores
+
+
 def grafico_barras(itens: list[dict], chave_rotulo: str, chave_valor: str,
                    cor: str = VERDE, largura: int = 880, altura: int = 320,
                    sufixo: str = "") -> str:
     """Barras verticais com rótulo e valor; itens já vêm ordenados."""
     if not itens:
         return "<p>Sem dados.</p>"
+    if not isinstance(altura, int) or altura <= 86:
+        raise ValueError("altura deve ser inteiro maior que as margens")
+    valores = _validar(itens, chave_valor, cor, largura)
     margem_t, margem_b, margem_l = 34, 52, 14
     area_h = altura - margem_t - margem_b
-    maximo = max(float(i[chave_valor]) for i in itens) or 1
+    maximo = max(valores) or 1
     passo = (largura - 2 * margem_l) / len(itens)
     largura_barra = min(72, passo * 0.62)
     partes = [f'<svg viewBox="0 0 {largura} {altura}" role="img" '
@@ -43,14 +66,14 @@ def grafico_barras(itens: list[dict], chave_rotulo: str, chave_valor: str,
         partes.append(f'<line x1="{margem_l}" y1="{y:.1f}" x2="{largura - margem_l}" '
                       f'y2="{y:.1f}" stroke="{GRADE}" stroke-width="1"/>')
     for idx, item in enumerate(itens):
-        valor = float(item[chave_valor])
+        valor = valores[idx]
         h = area_h * valor / maximo
         x = margem_l + passo * idx + (passo - largura_barra) / 2
         y = margem_t + area_h - h
         rotulo = esc(item[chave_rotulo])
         partes.append(
             f'<rect x="{x:.1f}" y="{y:.1f}" width="{largura_barra:.1f}" height="{h:.1f}" '
-            f'rx="4" fill="{cor}"><title>{rotulo}: {_fmt(valor)}{esc(sufixo)}</title></rect>')
+            f'rx="4" fill="{esc(cor)}"><title>{rotulo}: {_fmt(valor)}{esc(sufixo)}</title></rect>')
         partes.append(
             f'<text x="{x + largura_barra / 2:.1f}" y="{y - 8:.1f}" text-anchor="middle" '
             f'font-size="14" font-weight="700" fill="{TINTA}">{_fmt(valor)}{esc(sufixo)}</text>')
@@ -66,13 +89,14 @@ def grafico_barras_horizontais(itens: list[dict], chave_rotulo: str, chave_valor
     """Barras horizontais (ranking por região)."""
     if not itens:
         return "<p>Sem dados.</p>"
+    valores = _validar(itens, chave_valor, cor, largura)
     altura_linha, margem_l, margem_r = 34, 210, 70
     altura = altura_linha * len(itens) + 16
-    maximo = max(float(i[chave_valor]) for i in itens) or 1
+    maximo = max(valores) or 1
     area_w = largura - margem_l - margem_r
     partes = [f'<svg viewBox="0 0 {largura} {altura}" role="img" aria-label="Ranking">']
     for idx, item in enumerate(itens):
-        valor = float(item[chave_valor])
+        valor = valores[idx]
         y = 8 + idx * altura_linha
         w = area_w * valor / maximo
         rotulo = esc(item[chave_rotulo])
@@ -81,7 +105,7 @@ def grafico_barras_horizontais(itens: list[dict], chave_rotulo: str, chave_valor
             f'fill="{TINTA}">{rotulo}</text>')
         partes.append(
             f'<rect x="{margem_l}" y="{y + 4}" width="{w:.1f}" height="20" rx="4" '
-            f'fill="{cor}"><title>{rotulo}: {_fmt(valor)}</title></rect>')
+            f'fill="{esc(cor)}"><title>{rotulo}: {_fmt(valor)}</title></rect>')
         partes.append(
             f'<text x="{margem_l + w + 8:.1f}" y="{y + 19}" font-size="13" '
             f'font-weight="700" fill="{TINTA}">{_fmt(valor)}</text>')

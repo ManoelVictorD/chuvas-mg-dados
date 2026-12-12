@@ -4,12 +4,18 @@
 - Silver: validação + tipagem + DuckDB em data/processed/chuvas.duckdb.
 - Gold: métricas em data/processed/metricas.json + séries ordenadas em CSV.
 
-Idempotente e determinístico: rodar duas vezes gera os mesmos arquivos
-byte a byte (ordenação explícita em toda saída).
+Idempotente e determinístico: metricas.json e os CSVs processados são
+byte a byte idênticos entre execuções (ordenação explícita em toda saída);
+o arquivo DuckDB tem conteúdo lógico determinístico (o binário pode variar
+em metadados internos). Build é atômico: constrói em temporário e só
+substitui o destino no sucesso — falha no meio nunca deixa dataset pela
+metade. Célula de CSV processado que começa com = + - @ (fórmula de
+planilha) é neutralizada com apóstrofo.
 """
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import duckdb
@@ -22,10 +28,48 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 PROCESSED = REPO_ROOT / "data" / "processed"
 
 
+def _neutralizar_formula(df: pl.DataFrame) -> pl.DataFrame:
+    """Prefixa apóstrofo em célula que planilha executaria como fórmula."""
+    expressoes = []
+    for coluna in df.columns:
+        if df[coluna].dtype == pl.String:
+            expressoes.append(
+                pl.when(pl.col(coluna).str.contains(r"^[=+\-@\t\r]"))
+                .then(pl.lit("'") + pl.col(coluna))
+                .otherwise(pl.col(coluna))
+                .alias(coluna)
+            )
+    return df.with_columns(expressoes) if expressoes else df
+
+
+def _escrever_csv_atomico(df: pl.DataFrame, destino: Path) -> None:
+    temporario = destino.with_suffix(destino.suffix + ".tmp")
+    _neutralizar_formula(df).write_csv(temporario)
+    os.replace(temporario, destino)
+
+
 def construir_duckdb(caminho: Path) -> None:
-    """Carrega os CSVs validados no DuckDB e cria as views da camada Gold."""
-    if caminho.exists():
-        caminho.unlink()
+    """Carrega os CSVs validados no DuckDB e cria as views da camada Gold.
+
+    Atômico: constrói em arquivo temporário ao lado e substitui o destino
+    só no fim; em falha, o DuckDB anterior continua intacto.
+    """
+    caminho.parent.mkdir(parents=True, exist_ok=True)
+    temporario = caminho.with_suffix(caminho.suffix + ".tmp")
+    for resto in (temporario, Path(str(temporario) + ".wal")):
+        if resto.exists():
+            resto.unlink()
+    try:
+        _construir_duckdb_em(temporario)
+    except BaseException:
+        for resto in (temporario, Path(str(temporario) + ".wal")):
+            if resto.exists():
+                resto.unlink()
+        raise
+    os.replace(temporario, caminho)
+
+
+def _construir_duckdb_em(caminho: Path) -> None:
     con = duckdb.connect(str(caminho))
     try:
         con.execute(
@@ -83,9 +127,11 @@ def construir_dataset() -> dict:
     metricas = calcular_metricas()
     salvar_metricas(metricas)
     balancos = pl.read_csv(RAW / "balancos.csv", infer_schema_length=0)
-    balancos.sort("data_balanco").write_csv(PROCESSED / "serie_balancos.csv")
+    _escrever_csv_atomico(balancos.sort("data_balanco"), PROCESSED / "serie_balancos.csv")
     chuvas = pl.read_csv(RAW / "chuvas_mensais.csv", infer_schema_length=0)
-    chuvas.sort(["local", "periodo", "estacao"]).write_csv(PROCESSED / "chuvas_mensais.csv")
+    _escrever_csv_atomico(
+        chuvas.sort(["local", "periodo", "estacao"]), PROCESSED / "chuvas_mensais.csv"
+    )
     return metricas
 
 

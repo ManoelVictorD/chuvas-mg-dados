@@ -17,9 +17,12 @@ def test_crescimento_emergencia():
 
 def test_zona_da_mata_lidera_regioes():
     m = calcular_metricas()
-    topo = m["emergencia_por_regiao_2026_11_18"][0]
-    assert topo == {"regiao": "Zona da Mata", "municipios": 9}
-    assert sum(r["municipios"] for r in m["emergencia_por_regiao_2026_11_18"]) == 28
+    lista = m["municipios_emergencia_lista"]
+    assert lista["data_balanco"] == "2026-11-18" and lista["total"] == 28
+    assert lista["por_regiao"][0] == {"regiao": "Zona da Mata", "municipios": 9}
+    assert sum(r["municipios"] for r in lista["por_regiao"]) == 28
+    # chave datada derivada continua presente para compatibilidade
+    assert m["municipios_emergencia_2026_11_18"] == 28
 
 
 def test_juiz_de_fora_novembro_recorde():

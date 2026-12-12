@@ -6,12 +6,15 @@ Toda string interpolada passa por escape (defesa contra XSS via dado).
 from __future__ import annotations
 
 import json
+from datetime import date
 from pathlib import Path
 
 from .charts import TIJOLO, VERDE, esc, grafico_barras, grafico_barras_horizontais
-from .metrics import PROCESSED
 
+# Caminho local, sem importar metrics (que puxa polars): o relatório lê só
+# o metricas.json já calculado e importa em qualquer ambiente.
 REPO_ROOT = Path(__file__).resolve().parents[2]
+PROCESSED = REPO_ROOT / "data" / "processed"
 
 CSS = """
 :root{--papel:#F7F3EA;--tinta:#1C1917;--verde:#166534;--tijolo:#B91C1C;--cinza:#78716C;--borda:#E7E0D2}
@@ -52,16 +55,64 @@ def _data_br(iso: str) -> str:
     return f"{dia}/{mes}/{ano}"
 
 
+def _mm(valor) -> str:
+    return f"{float(valor):.1f}".replace(".", ",") + " mm"
+
+
+def _lista_municipios(metricas: dict) -> dict:
+    """Lista nominal (chave genérica; cai para a chave datada antiga)."""
+    if "municipios_emergencia_lista" in metricas:
+        return metricas["municipios_emergencia_lista"]
+    for chave, valor in metricas.items():
+        if chave.startswith("emergencia_por_regiao_"):
+            data = chave.removeprefix("emergencia_por_regiao_").replace("_", "-")
+            return {
+                "data_balanco": data,
+                "total": sum(r["municipios"] for r in valor),
+                "por_regiao": valor,
+            }
+    return {"data_balanco": "", "total": 0, "por_regiao": []}
+
+
 def gerar_relatorio(metricas: dict | None = None) -> str:
     if metricas is None:
         metricas = json.loads((PROCESSED / "metricas.json").read_text(encoding="utf-8"))
     ultimo = metricas["ultimo_balanco"]
+    primeiro = metricas["primeiro_balanco"]
     serie = metricas["serie_balancos"]
+    lista = _lista_municipios(metricas)
+    topo_regiao = lista["por_regiao"][0] if lista["por_regiao"] else {"regiao": "—", "municipios": 0}
+    dias_serie = (
+        date.fromisoformat(ultimo["data_balanco"]) - date.fromisoformat(primeiro["data_balanco"])
+    ).days
+    chuvas = metricas["chuvas_mensais"]
+    jf_nov = max(
+        (c for c in chuvas if c["local"] == "Juiz de Fora" and c["periodo"] == "2026-11"),
+        key=lambda c: c["acumulado_mm"],
+        default=None,
+    )
+    contagem = max(
+        (c for c in chuvas if c["local"] == "Contagem"),
+        key=lambda c: c["acumulado_mm"],
+        default=None,
+    )
+    jf_fev = max(
+        (c for c in chuvas if c["local"] == "Juiz de Fora" and c["periodo"] == "2026-02"),
+        key=lambda c: c["acumulado_mm"],
+        default=None,
+    )
+    comparativo = sorted(metricas["comparativo_anos"], key=lambda c: c["data_referencia"])
+    comp_txt = "; ".join(
+        f"em {_data_br(c['data_referencia'])} eram {_fmt(c['municipios_emergencia'])}"
+        for c in comparativo
+    )
+    detalhes_anterior = metricas.get("temporada_anterior_detalhes", {})
+    detalhe_zona_mata = str(detalhes_anterior.get("mortes_zona_da_mata_fev_2026", "")).split(";")[0]
     grafico_emerg = grafico_barras(
         [{"rotulo": _data_br(s["data_balanco"])[:5], "valor": s["municipios_emergencia"]}
          for s in serie], "rotulo", "valor", cor=TIJOLO)
     grafico_regiao = grafico_barras_horizontais(
-        metricas["emergencia_por_regiao_2026_11_18"], "regiao", "municipios")
+        lista["por_regiao"], "regiao", "municipios")
     grafico_comp = grafico_barras(
         [{"rotulo": _data_br(c["data_referencia"]), "valor": c["municipios_emergencia"]}
          for c in metricas["comparativo_anos"]], "rotulo", "valor", cor=VERDE)
@@ -90,6 +141,7 @@ def gerar_relatorio(metricas: dict | None = None) -> str:
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Relatório: período chuvoso em Minas Gerais em 2026 — balanços da Defesa Civil, acumulados INMET e divergências documentadas.">
 <title>Chuvas em MG 2026 — relatório</title>
+<link rel="icon" href="data:,">
 <style>{CSS}</style>
 </head>
 <body>
@@ -104,12 +156,12 @@ def gerar_relatorio(metricas: dict | None = None) -> str:
 <div class="kpi"><div class="n">{_fmt(ultimo['mortes'])}</div><div class="l">mortes na temporada até {_data_br(ultimo['data_balanco'])}</div></div>
 <div class="kpi verde"><div class="n">{_fmt(ultimo['afetados'])}</div><div class="l">pessoas afetadas (aproximado, como publicado)</div></div>
 <div class="kpi verde"><div class="n">{_fmt(ultimo['desalojados'])}</div><div class="l">desalojados · {_fmt(ultimo['desabrigados'])} desabrigados</div></div>
-<div class="kpi"><div class="n">+{str(metricas['crescimento_emergencia_pct']).replace('.', ',')}%</div><div class="l">crescimento dos municípios em emergência desde 03/11/2026</div></div>
+<div class="kpi"><div class="n">+{str(metricas['crescimento_emergencia_pct']).replace('.', ',')}%</div><div class="l">crescimento dos municípios em emergência desde {_data_br(primeiro['data_balanco'])}</div></div>
 </div>
 
 <section>
 <h2>A temporada acelera antes do auge do verão</h2>
-<p>Em 3 de novembro, 16 municípios haviam decretado situação de emergência. Cinco semanas depois, o balanço de {_data_br(ultimo['data_balanco'])} registra {_fmt(ultimo['municipios_emergencia'])} decretos, {_fmt(ultimo['eventos_adversos'])} eventos adversos em {_fmt(ultimo['municipios_com_eventos'])} municípios e {_fmt(ultimo['mortes'])} mortes — antes dos meses tradicionalmente mais chuvosos (dezembro a fevereiro), sob influência de El Niño com pico previsto entre novembro de 2026 e janeiro de 2027.</p>
+<p>Em {_data_br(primeiro['data_balanco'])}, {_fmt(primeiro['municipios_emergencia'])} municípios haviam decretado situação de emergência. {dias_serie} dias depois, o balanço de {_data_br(ultimo['data_balanco'])} registra {_fmt(ultimo['municipios_emergencia'])} decretos, {_fmt(ultimo['eventos_adversos'])} eventos adversos em {_fmt(ultimo['municipios_com_eventos'])} municípios e {_fmt(ultimo['mortes'])} mortes — antes dos meses tradicionalmente mais chuvosos (dezembro a fevereiro). (Contexto de análise registrado em {esc(metricas['gerado_em'])}: influência de El Niño com pico previsto entre novembro de 2026 e janeiro de 2027.)</p>
 <div class="grafico">{grafico_emerg}</div>
 <table><thead><tr><th>Balanço</th><th>Municípios em emergência</th><th>Eventos adversos</th><th>Mortes</th><th>Desalojados</th><th>Desabrigados</th><th>Afetados</th></tr></thead>
 <tbody>{linhas_balancos}</tbody></table>
@@ -117,14 +169,14 @@ def gerar_relatorio(metricas: dict | None = None) -> str:
 </section>
 
 <section>
-<h2>Onde a emergência se concentra (18/11/2026)</h2>
-<p>Dos 28 municípios em emergência no balanço de 18 de novembro, a Zona da Mata responde por 9 — a mesma região do desastre de fevereiro de 2026.</p>
+<h2>Onde a emergência se concentra ({_data_br(lista['data_balanco'])})</h2>
+<p>Dos {_fmt(lista['total'])} municípios em emergência no balanço de {_data_br(lista['data_balanco'])}, a região {esc(topo_regiao['regiao'])} responde por {_fmt(topo_regiao['municipios'])} — a mesma região do desastre de fevereiro de 2026.</p>
 <div class="grafico">{grafico_regiao}</div>
 </section>
 
 <section>
 <h2>Chuva muito acima da normal</h2>
-<p>Novembro de 2026 foi o mais chuvoso da história de Juiz de Fora (451,8 mm no Bandeirantes, 91,3% acima da normal de 236,2 mm). Contagem passou do dobro da média já no dia 24. Em Belo Horizonte, nove das dez regionais superaram a média do mês até 26/11.</p>
+<p>Em Juiz de Fora, a estação {esc(jf_nov['estacao']) if jf_nov else '—'} acumulou {_mm(jf_nov['acumulado_mm']) if jf_nov else '—'} em novembro de 2026 ({esc(jf_nov['observacao']) if jf_nov else ''}), contra a normal de {_mm(jf_nov['normal_mm']) if jf_nov and jf_nov['normal_mm'] else '—'}. Em Contagem, o acumulado de {_mm(contagem['acumulado_mm']) if contagem else '—'} ({esc(contagem['periodo']) if contagem else ''}) já passava do dobro da média do mês. Os demais acumulados, com estação e recorte exatos, estão na tabela.</p>
 <table><thead><tr><th>Local</th><th>Estação</th><th>Período</th><th>Acumulado</th><th>Normal</th><th>% da normal</th></tr></thead>
 <tbody>{linhas_chuvas}</tbody></table>
 <p class="nota">Acumulado local não é média estadual: a chuva varia entre municípios e entre bairros. Cada linha cita a estação e o recorte exatos da fonte.</p>
@@ -133,12 +185,12 @@ def gerar_relatorio(metricas: dict | None = None) -> str:
 <section>
 <h2>Comparativo com os anos anteriores</h2>
 <div class="grafico">{grafico_comp}</div>
-<p>Na mesma época de 2025 eram 37 municípios em emergência; em 2024, 13. Atenção ao recorte: os balanços de 2024 e 2025 são de 24 de novembro e o de 2026 é de 1º de dezembro — a comparação indica aceleração, não é uma série de períodos idênticos. Decreto de emergência mede dano registrado e decisão administrativa, não volume de chuva.</p>
+<p>Municípios em emergência no comparativo: {esc(comp_txt)}. Atenção ao recorte: as datas de referência não são idênticas entre os anos — a comparação indica aceleração, não é uma série de períodos idênticos. Decreto de emergência mede dano registrado e decisão administrativa, não volume de chuva.</p>
 </section>
 
 <section>
 <h2>O contexto: fevereiro de 2026</h2>
-<p>A temporada anterior (2025/2026) foi a mais letal em Minas Gerais desde 2006: {_fmt(anterior['mortes_temporada_2025_2026_mg'])} mortes, puxadas pelo desastre da Zona da Mata — {_fmt(anterior['mortes_zona_da_mata_fev_2026'])} mortes (65 em Juiz de Fora e 8 em Ubá), mais de {_fmt(anterior['desalojados_zona_da_mata'])} desalojados e o fevereiro mais chuvoso da história de Juiz de Fora (752,4 mm no INMET). É contra esse pano de fundo que a temporada 2026/2027 começou — e Juiz de Fora voltou ao alerta máximo de deslizamentos já em 30/11/2026.</p>
+<p>A temporada anterior (2025/2026) foi a mais letal em Minas Gerais desde 2006: {_fmt(anterior['mortes_temporada_2025_2026_mg'])} mortes, puxadas pelo desastre da Zona da Mata — {_fmt(anterior['mortes_zona_da_mata_fev_2026'])} mortes ({esc(detalhe_zona_mata)}), mais de {_fmt(anterior['desalojados_zona_da_mata'])} desalojados e o fevereiro mais chuvoso da história de Juiz de Fora ({_mm(jf_fev['acumulado_mm']) if jf_fev else '—'} na estação {esc(jf_fev['estacao']) if jf_fev else '—'}). É contra esse pano de fundo que a temporada 2026/2027 começou.</p>
 </section>
 
 <section>

@@ -44,8 +44,8 @@ CELULAS = [
     code("con = duckdb.connect(str(Path.cwd().parent / 'data/processed/chuvas.duckdb'), read_only=True)\n"
          "con.execute('SELECT * FROM vw_evolucao_balancos').fetchdf() if False else \\\n"
          "    con.execute('SELECT * FROM vw_evolucao_balancos').fetchall()"),
-    md("## 3. Onde a emergência se concentra (balanço de 18/11/2026)"),
-    code("pl.DataFrame(metricas['emergencia_por_regiao_2026_11_18'])"),
+    md("## 3. Onde a emergência se concentra (lista nominal mais recente)"),
+    code("pl.DataFrame(metricas['municipios_emergencia_lista']['por_regiao'])"),
     md("## 4. Chuva contra a normal climatológica"),
     code("chuvas = pl.DataFrame(metricas['chuvas_mensais'])\n"
          "chuvas.select(['local', 'estacao', 'periodo', 'acumulado_mm', 'normal_mm', 'pct_da_normal'])"),

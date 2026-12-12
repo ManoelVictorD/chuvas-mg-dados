@@ -25,7 +25,7 @@ def test_duckdb_views_concordam_com_metricas():
         con.close()
     assert ultimo == (70, 5)
     assert regioes[0] == ("Zona da Mata", 9)
-    assert sum(r[1] for r in regioes) == metricas["municipios_emergencia_2026_11_18"]
+    assert sum(r[1] for r in regioes) == metricas["municipios_emergencia_lista"]["total"]
 
 
 def test_build_deterministico():
