@@ -86,7 +86,7 @@ Vetores exercitados antes da publicação:
 ## Canary token (A49)
 
 Tripwire de detecção plantado no README (seção Segurança):
-criação do token tentada em 12/12/2026 via canarytokens.org e falhou por timeout de rede ("The read operation timed out", 3 tentativas); nova tentativa registrada no log do lote — a URL será plantada aqui assim que o token for criado
+criação do token tentada em 12/12/2026 via canarytokens.org e falhou por timeout de rede ("The read operation timed out", 4 tentativas); nova tentativa registrada no log do lote — a URL será plantada aqui assim que o token for criado
 
 Acesso a essa URL dispara alerta ao mantenedor. Ela nunca deve ser
 acessada pela equipe do projeto — o valor está justamente em ninguém
