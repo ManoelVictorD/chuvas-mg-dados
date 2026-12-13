@@ -24,6 +24,7 @@ jobs:
   zap:
     name: ZAP baseline — https://manoelvictord.github.io/chuvas-mg-dados/
     runs-on: ubuntu-latest
+    timeout-minutes: 30 # CG-010: todo job tem timeout
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
