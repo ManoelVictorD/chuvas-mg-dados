@@ -107,3 +107,6 @@ Canary token (tripwire de detecção, baseline A49): PLANTADA 12/12/2026 — htt
 
 MIT — ver [`LICENSE`](LICENSE). Os dados pertencem às fontes citadas;
 este repositório organiza, valida e analisa.
+
+
+Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).
