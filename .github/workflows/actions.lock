@@ -20,9 +20,9 @@
 version: 'v0.0.3'
 workflows:
     '.github/workflows/canary-trava.yml':
-        - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
+        - 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803'
     '.github/workflows/ci.yml':
-        - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
+        - 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803'
         - 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065'
         - 'gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7'
         - 'github/codeql-action@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6'
@@ -31,30 +31,30 @@ workflows:
         - 'zizmorcore/zizmor-action@bd12b495c90993a4301c73398142281a61499af3'
         - 'aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25'
     '.github/workflows/pages.yml':
-        - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
+        - 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803'
         - 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065'
         - 'actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d'
         - 'actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa'
         - 'actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346'
     '.github/workflows/scorecard.yml':
-        - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
+        - 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803'
         - 'ossf/scorecard-action@05b42c624433fc40578a4040d5cf5e36ddca8cde'
         - 'github/codeql-action@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6'
     '.github/workflows/secret-scan.yml':
-        - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
+        - 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803'
         - 'trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71'
     '.github/workflows/socket.yml':
-        - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
+        - 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803'
         - 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020'
         - 'SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f'
     '.github/workflows/zap.yml':
-        - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
+        - 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803'
         - 'zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25'
     '.github/workflows/pre-commit.yml':
-        - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
+        - 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803'
         - 'pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd'
     '.github/workflows/fuzz.yml':
-        - 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262'
+        - 'actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803'
         - 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065'
     '.github/workflows/uptime.yml': []
 dependencies:
