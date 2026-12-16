@@ -33,5 +33,6 @@ jobs:
           python -m pip install mutmut==3.10.0
       - name: Rodar mutação
         run: |
-          mutmut run || true
-          mutmut results || true
+          mutmut run
+          mutmut export-cicd-stats
+          python scripts/mutacao_gate.py 40

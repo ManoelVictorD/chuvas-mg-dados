@@ -35,7 +35,7 @@ testpaths = ["tests"]
 source = ["src/chuvas_mg_dados"]
 
 [tool.coverage.report]
-fail_under = 87
+fail_under = 90
 show_missing = true
 
 [tool.mutmut]
