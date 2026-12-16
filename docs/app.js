@@ -138,9 +138,20 @@ el("grafico-regioes").innerHTML = barrasHorizontais(
 var regioes = [];
 D.municipios.forEach(function (m) { if (regioes.indexOf(m.regiao) < 0) regioes.push(m.regiao); });
 regioes.sort();
-el("filtro-regiao").innerHTML = '<option value="">todas</option>' + regioes.map(function (r) {
-  return '<option value="' + esc(r) + '">' + esc(r) + "</option>";
-}).join("");
+/* Opções via nós DOM + textContent (A88): dado de região nunca vira
+   HTML; value e texto idênticos ao innerHTML escapado anterior. */
+var filtroRegiao = el("filtro-regiao");
+filtroRegiao.textContent = "";
+var opcaoTodas = document.createElement("option");
+opcaoTodas.value = "";
+opcaoTodas.textContent = "todas";
+filtroRegiao.appendChild(opcaoTodas);
+regioes.forEach(function (r) {
+  var opcao = document.createElement("option");
+  opcao.value = r;
+  opcao.textContent = r;
+  filtroRegiao.appendChild(opcao);
+});
 function desenharMunicipios() {
   var filtro = el("filtro-regiao").value;
   var lista = D.municipios.filter(function (m) { return !filtro || m.regiao === filtro; })
