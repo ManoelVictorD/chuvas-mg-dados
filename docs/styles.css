@@ -41,3 +41,10 @@ tr:nth-child(even) td{background:#FBF8F0}
 .links ul{line-height:2}
 footer{padding:0 1.5rem 3rem;color:var(--cinza);font-size:.88rem}
 code{background:#F0EAD8;padding:.1rem .35rem;border-radius:4px}
+
+/* Personalidade onda 3 (16/12/2026): chuva em Minas — direção própria, fora do esqueleto repetido. */
+body{background-image:repeating-linear-gradient(45deg,#155e7510 0 10px,transparent 10px 20px)}
+h1,h2{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.02em}
+section,article,.card,.cartao{border-radius:8px}
+button,.botao{border-radius:8px}
+header{border-bottom:4px solid #155e75}
