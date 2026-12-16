@@ -15,6 +15,6 @@ report_json.json
 
 # Sistema
 .DS_Store
-tools-axe/
+tools-axe/node_modules/
 mutants/
 .coverage

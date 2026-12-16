@@ -30,7 +30,7 @@ jobs:
         run: |
           pip install --require-hashes -r requirements-dev.txt || pip install -r requirements-dev.txt
           pip install -e . || true
-          pipx install mutmut==3.10.0
+          python -m pip install mutmut==3.10.0
       - name: Rodar mutação
         run: |
           mutmut run || true

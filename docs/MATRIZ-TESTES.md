@@ -54,7 +54,7 @@ Correção A65 (auditoria quíntupla 15/12/2026): rebaixadas de evidência/N/A p
 
 ## Elevação onda 1 — 16/12/2026
 
-- Coverage: coverage.py 7.18.0 no CI (`coverage run -m pytest -q && coverage report`),
+- Coverage: coverage.py 7.18.0 no CI (`python -m coverage run -m pytest -q && python -m coverage report`),
   medido 90% em src/chuvas_mg_dados, threshold ratchet 87% em
   pyproject `[tool.coverage.report] fail_under` (margem de ambiente; meta ≥90 em subida).
 - Frescor: `gerado_em` em data/processed/metricas.json com validade de 45 dias

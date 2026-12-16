@@ -1,7 +1,7 @@
 // Elevação 16/12/2026 — axe-core real sobre docs/index.html (jsdom) +
 // prova executável de que esc() neutraliza payload XSS.
 // Ferramentas pinadas instaladas pelo job `axe` do CI em tools-axe/:
-//   npm install --prefix tools-axe axe-core@4.14.1 jsdom@27.4.0
+//   npm ci --prefix tools-axe (axe-core 4.14.1 + jsdom 27.4.0 pinados no lockfile)
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
