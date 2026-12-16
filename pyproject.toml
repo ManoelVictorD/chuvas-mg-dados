@@ -30,3 +30,15 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["src/chuvas_mg_dados"]
+
+[tool.coverage.report]
+fail_under = 87
+show_missing = true
+
+[tool.mutmut]
+source_paths = ["src/chuvas_mg_dados/metrics.py"]
+pytest_add_cli_args_test_selection = ["tests/test_metrics.py"]
+

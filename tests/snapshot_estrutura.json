@@ -1,0 +1,31 @@
+{
+ "ids": [
+  "versao",
+  "gerado",
+  "kpi-emergencia",
+  "kpi-mortes",
+  "kpi-afetados",
+  "kpi-desalojados",
+  "kpi-crescimento",
+  "kpi-recorde",
+  "aba-balancos",
+  "metrica",
+  "incluir-divergente",
+  "grafico-balancos",
+  "tabela-balancos",
+  "aba-regioes",
+  "grafico-regioes",
+  "filtro-regiao",
+  "tabela-municipios",
+  "tabela-mortes",
+  "aba-chuva",
+  "ordenar-chuva",
+  "grafico-chuva",
+  "tabela-chuva",
+  "aba-alertas",
+  "tabela-alertas",
+  "tabela-eventos",
+  "aba-divergencias",
+  "tabela-divergencias"
+ ]
+}
