@@ -306,6 +306,14 @@ jobs:
           CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
         run: python scripts/visual_regression.py
 
+      - name: Screenshots atuais da regressão visual (revisão de baseline)
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: visual-actual
+          path: visual-actual
+          retention-days: 7
+
   axe-elevacao:
     name: axe + escape XSS (elevação)
     runs-on: ubuntu-latest

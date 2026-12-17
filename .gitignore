@@ -18,3 +18,4 @@ report_json.json
 tools-axe/node_modules/
 mutants/
 .coverage
+visual-actual/

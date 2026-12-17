@@ -2,6 +2,7 @@
  "ids": [
   "versao",
   "gerado",
+  "carregando",
   "kpi-emergencia",
   "kpi-mortes",
   "kpi-afetados",

@@ -41,10 +41,10 @@ if (!D || !M) {
     estadoErro.classList.add("erro");
     estadoErro.removeAttribute("aria-busy");
   }
-  throw new Error("dados do dashboard ausentes");
 }
 var estadoCarregando = el("carregando");
-if (estadoCarregando) estadoCarregando.remove();
+if (estadoCarregando && D && M) estadoCarregando.remove();
+if (D && M) { /* dashboard só renderiza com dados (estado erro acima) */
 
 /* KPIs */
 el("versao").textContent = "dataset v" + M.versao;
@@ -214,3 +214,4 @@ el("tabela-eventos").querySelector("tbody").innerHTML = D.eventos.map(function (
 el("tabela-divergencias").querySelector("tbody").innerHTML = M.divergencias.map(function (d) {
   return "<tr><td>" + esc(d.item) + "</td><td>" + esc(d.status) + "</td><td>" + esc(d.alegacao) + "</td></tr>";
 }).join("");
+} /* fim do render com dados */

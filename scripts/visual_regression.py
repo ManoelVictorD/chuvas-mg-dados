@@ -24,6 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASELINES = ROOT / "tests" / "visual-baselines"
+ACTUAL = ROOT / "visual-actual"  # artefato do CI p/ revisar baseline no runner
 VIEWPORTS = [("desktop", 1440, 900), ("tablet", 768, 1024), ("mobile", 390, 844)]
 BLOCO = 16
 LIMIAR_BLOCO = 18
@@ -121,6 +122,7 @@ def main() -> int:
     url = f"http://127.0.0.1:{server.server_address[1]}/"
     falhas = []
     BASELINES.mkdir(parents=True, exist_ok=True)
+    ACTUAL.mkdir(parents=True, exist_ok=True)
     try:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(
@@ -151,6 +153,7 @@ def main() -> int:
                     falhas.append(f"{nome}: estado carregando não saiu após o render")
                 if mensagens:
                     falhas.append(f"{nome}: console não silencioso: {' | '.join(mensagens)}")
+                (ACTUAL / f"{nome}.png").write_bytes(shot)
                 baseline = BASELINES / f"{nome}.png"
                 if atualizar:
                     baseline.write_bytes(shot)
