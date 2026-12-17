@@ -1,7 +1,7 @@
 # Deploy no GitHub Pages — dashboard estático (`docs/`).
 #
 # O dashboard não tem backend: é HTML/CSS/JS puro, com os dados embutidos
-# em `docs/data.js` (gerado por scripts/render_dashboard.py). O artefato
+# em `docs/data-metricas.js + docs/data-listas.js` (gerado por scripts/render_dashboard.py). O artefato
 # publicado é o diretório `docs/` — sem build.
 # Antes de publicar, os testes rodam e o dataset é reconstruído, para o
 # dashboard nunca sair do ar com dado quebrado.

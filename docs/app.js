@@ -12,7 +12,7 @@ if (window.top !== window.self) {
 }
 
 var D = window.DADOS;
-var M = D.metricas;
+var M = D && D.metricas;
 
 function esc(valor) {
   return String(valor == null ? "" : valor)
@@ -32,6 +32,19 @@ function dataBr(iso) {
   return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : iso;
 }
 function el(id) { return document.getElementById(id); }
+
+/* Estados (A95): erro se os dados não carregaram; carregando sai no render. */
+if (!D || !M) {
+  var estadoErro = el("carregando");
+  if (estadoErro) {
+    estadoErro.textContent = "Erro ao carregar os dados do dashboard. Recarregue a página; se persistir, os arquivos de dados estão indisponíveis.";
+    estadoErro.classList.add("erro");
+    estadoErro.removeAttribute("aria-busy");
+  }
+  throw new Error("dados do dashboard ausentes");
+}
+var estadoCarregando = el("carregando");
+if (estadoCarregando) estadoCarregando.remove();
 
 /* KPIs */
 el("versao").textContent = "dataset v" + M.versao;
@@ -156,9 +169,9 @@ function desenharMunicipios() {
   var filtro = el("filtro-regiao").value;
   var lista = D.municipios.filter(function (m) { return !filtro || m.regiao === filtro; })
     .slice().sort(function (a, b) { return a.municipio.localeCompare(b.municipio, "pt-BR"); });
-  el("tabela-municipios").querySelector("tbody").innerHTML = lista.map(function (m) {
+  el("tabela-municipios").querySelector("tbody").innerHTML = lista.length ? lista.map(function (m) {
     return "<tr><td>" + esc(m.municipio) + "</td><td>" + esc(m.regiao) + "</td></tr>";
-  }).join("");
+  }).join("") : '<tr><td colspan="2">Nenhum município nesta região no balanço. Escolha outra região ou "todas".</td></tr>';
 }
 el("filtro-regiao").addEventListener("change", desenharMunicipios);
 desenharMunicipios();

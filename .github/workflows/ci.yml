@@ -298,6 +298,14 @@ jobs:
           CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
         run: python scripts/console_check.py
 
+      # Regressão visual + QA desktop/tablet/mobile + estados (A85/A94/A95):
+      # screenshot nos 3 viewports com diff contra baseline versionada,
+      # overflow/console/carregando/vazio/erro reprovam.
+      - name: Regressão visual 3 viewports + estados (A85/A94/A95)
+        env:
+          CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+        run: python scripts/visual_regression.py
+
   axe-elevacao:
     name: axe + escape XSS (elevação)
     runs-on: ubuntu-latest

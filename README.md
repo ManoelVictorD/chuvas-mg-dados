@@ -59,7 +59,7 @@ pip install -r requirements-dev.txt
 python scripts/build_dataset.py   # valida + DuckDB + métricas
 python scripts/analyze.py         # DuckDB x Polars: os motores concordam?
 python scripts/render_report.py   # report/index.html
-python scripts/render_dashboard.py # docs/data.js
+python scripts/render_dashboard.py # docs/data-metricas.js + docs/data-listas.js
 python -m pytest -q               # 26 testes
 ```
 

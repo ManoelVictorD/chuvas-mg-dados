@@ -63,3 +63,14 @@ Correção A65 (auditoria quíntupla 15/12/2026): rebaixadas de evidência/N/A p
   prova executável de payload no job axe; guarda estática na suíte.
 - Restante honesto: screenshot visual de navegador, pentest, dispositivo,
   responsivo, i18n e demais GAPs da tabela seguem abertos com dono/prazo.
+
+Correção auditoria quíntupla 17/12/2026 (frente D): monolito dividido —
+`docs/data.js` (915 linhas) virou `docs/data-metricas.js` (429) +
+`docs/data-listas.js` (488) gerados por `scripts/render_dashboard.py`,
+`window.DADOS` final idêntico; regressão visual real
+`scripts/visual_regression.py` (screenshot desktop/tablet/mobile, diff de
+blocos contra `tests/visual-baselines/`, job console-check do CI) que
+achou e corrigiu overflow horizontal mobile de 333px (tabela rola dentro
+do card); estados carregando/vazio/erro exercitados no navegador pelo
+mesmo script e travados em `tests/test_estados_ui.py`. Screenshots
+olhados: sem sobreposição/corte após a correção.

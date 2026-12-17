@@ -20,7 +20,7 @@ def test_dashboard_sem_http_nem_frame_ancestors():
 def test_dashboard_sem_recurso_externo():
     html = _ler("index.html")
     scripts = re.findall(r"<script[^>]*src=\"([^\"]+)\"", html, flags=re.IGNORECASE)
-    assert scripts == ["data.js", "app.js"]
+    assert scripts == ["data-metricas.js", "data-listas.js", "app.js"]
     assert "https://cdn" not in html
 
 
@@ -44,6 +44,11 @@ def test_security_txt_e_nojekyll():
 
 
 def test_data_js_gerado():
-    dados = _ler("data.js")
-    assert dados.startswith("// Gerado por scripts/render_dashboard.py")
-    assert '"municipios_emergencia": 70' in dados
+    # Monolito dividido (A89): métricas + listas, cada um <= 800 linhas.
+    metricas = _ler("data-metricas.js")
+    listas = _ler("data-listas.js")
+    for dados in (metricas, listas):
+        assert dados.startswith("// Gerado por scripts/render_dashboard.py")
+        assert dados.count("\n") + 1 <= 800
+    assert '"municipios_emergencia": 70' in metricas
+    assert '"municipios"' in listas

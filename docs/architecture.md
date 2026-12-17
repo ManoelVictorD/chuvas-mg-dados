@@ -36,7 +36,7 @@ scripts/                      orquestração (cada um roda sozinho)
   build_dataset.py            valida + constrói DuckDB + métricas
   analyze.py                  mesmas agregações em DuckDB e Polars, comparadas
   render_report.py            report/index.html
-  render_dashboard.py         docs/data.js (dados do dashboard)
+  render_dashboard.py         docs/data-metricas.js + docs/data-listas.js (dados do dashboard)
   make_notebook.py            gera o notebook (fonte única de verdade)
 
 notebooks/                    análise executável (nbconvert --execute)
@@ -51,7 +51,7 @@ fontes públicas → transcrição → data/raw/*.csv (Bronze)
   → validate.py (contrato, falha fechada)
   → DuckDB + Polars (Silver/Gold, cross-engine conferido)
   → metricas.json (Gold)
-  → report/index.html + docs/data.js + notebook executado
+  → report/index.html + docs/data-metricas.js + docs/data-listas.js + notebook executado
   → GitHub Pages (docs/)
 ```
 

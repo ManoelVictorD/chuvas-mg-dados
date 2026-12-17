@@ -19,6 +19,7 @@
   </div>
 </header>
 <main class="wrap">
+  <p id="carregando" class="carregando" role="status" aria-busy="true">Carregando os dados do dashboard…</p>
   <section class="kpis" aria-label="Indicadores principais">
     <div class="kpi"><div class="n" id="kpi-emergencia">—</div><div class="l">municípios em emergência (último balanço)</div></div>
     <div class="kpi"><div class="n" id="kpi-mortes">—</div><div class="l">mortes na temporada</div></div>
@@ -108,7 +109,8 @@
   </section>
 </main>
 <footer><div class="wrap">chuvas-mg-dados · dados públicos (Defesa Civil MG, INMET, CEMADEN, prefeituras) · sem analytics, sem cookies, sem requisição externa · licença MIT</div></footer>
-<script src="data.js"></script>
+<script src="data-metricas.js"></script>
+<script src="data-listas.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

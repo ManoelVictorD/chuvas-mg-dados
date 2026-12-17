@@ -48,3 +48,12 @@ h1,h2{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.02em}
 section,article,.card,.cartao{border-radius:8px}
 button,.botao{border-radius:8px}
 header{border-bottom:4px solid #155e75}
+
+.carregando{padding:1rem;text-align:center;font-weight:600}
+.carregando.erro{color:#B91C1C}
+@media (prefers-reduced-motion:no-preference){.carregando:not(.erro){animation:carregando-pulso 1.2s ease-in-out infinite alternate}@keyframes carregando-pulso{from{opacity:.45}to{opacity:1}}}
+
+/* QA visual 17/12: tabela larga rola dentro do card, sem overflow da página no mobile. */
+.aba{overflow-x:auto}
+table{min-width:560px}
+@media (max-width:640px){main{padding:1.25rem .75rem 2rem}.aba{padding:1rem}}
