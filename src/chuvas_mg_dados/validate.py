@@ -219,15 +219,17 @@ def validar_enums(nome: str, df: pl.DataFrame) -> list[str]:
 
 
 def _int_ou_none(valor: object) -> int | None:
+    if isinstance(valor, bool) or not isinstance(valor, (int, float, str)):
+        return None
     try:
-        return int(valor)  # type: ignore[arg-type]
+        return int(valor)
     except (TypeError, ValueError):
         return None
 
 
 def validar_cruzado(dfs: dict[str, pl.DataFrame]) -> list[str]:
     """Consistência entre arquivos — número que não bate reprova o build."""
-    erros = []
+    erros: list[str] = []
     balancos = dfs.get("balancos.csv")
     if balancos is None or not len(balancos):
         return erros

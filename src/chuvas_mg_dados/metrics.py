@@ -91,7 +91,7 @@ def calcular_metricas() -> dict:
         serie.append({
             "data_balanco": r["data_balanco"],
             "municipios_emergencia": emerg,
-            "variacao_emergencia": None if anterior_emerg is None else emerg - anterior_emerg,
+            "variacao_emergencia": None if anterior_emerg is None or emerg is None else emerg - anterior_emerg,
             "eventos_adversos": _int(r["eventos_adversos"]),
             "municipios_com_eventos": _int(r["municipios_com_eventos"]),
             "mortes": _int(r["mortes"]),

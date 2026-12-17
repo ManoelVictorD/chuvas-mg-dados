@@ -42,3 +42,12 @@ show_missing = true
 source_paths = ["src/chuvas_mg_dados/metrics.py"]
 pytest_add_cli_args_test_selection = ["tests/test_metrics.py"]
 
+
+[tool.mypy]
+python_version = "3.12"
+strict = false
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["duckdb", "polars"]
+ignore_missing_imports = true

@@ -46,6 +46,8 @@ jobs:
       - name: Instalar dependências
         run: |
           pip install --require-hashes -r requirements-dev.txt
+      - name: Typecheck (mypy, A107)
+        run: mypy src
       # O dataset é reconstruído ANTES dos testes: test_build.py precisa do
       # DuckDB (data/processed/chuvas.duckdb), que é gerado e NÃO é
       # commitado (.gitignore) — o CI sempre reconstrói do zero.
