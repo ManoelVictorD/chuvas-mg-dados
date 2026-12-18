@@ -27,7 +27,9 @@ def test_zona_da_mata_lidera_regioes():
 
 def test_juiz_de_fora_novembro_recorde():
     m = calcular_metricas()
-    jf = [c for c in m["chuvas_mensais"] if c["local"] == "Juiz de Fora" and c["periodo"] == "2026-11"]
+    jf = [
+        c for c in m["chuvas_mensais"] if c["local"] == "Juiz de Fora" and c["periodo"] == "2026-11"
+    ]
     bandeirantes = [c for c in jf if c["acumulado_mm"] == 451.8][0]
     assert bandeirantes["pct_da_normal"] == 191.3
 

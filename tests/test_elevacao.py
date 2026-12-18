@@ -2,6 +2,7 @@
 innerHTML escapado, acessibilidade estática, snapshot estrutural
 (visual), orçamento de performance. Axe real roda no job `axe` do CI
 (scripts/axe-check.mjs); mutação no workflow mutacao.yml (mutmut)."""
+
 import json
 import re
 from datetime import date
@@ -79,5 +80,7 @@ def test_acessibilidade_estatica():
 
 
 def test_orcamento_performance():
-    total = sum((ROOT / p).stat().st_size for p in ("docs/index.html", "docs/app.js", "docs/styles.css"))
-    assert total <= 23443, f"dashboard com {total} bytes acima do orçamento { 23443 }"
+    total = sum(
+        (ROOT / p).stat().st_size for p in ("docs/index.html", "docs/app.js", "docs/styles.css")
+    )
+    assert total <= 23443, f"dashboard com {total} bytes acima do orçamento {23443}"

@@ -18,8 +18,8 @@ def test_duckdb_views_concordam_com_metricas():
     con = duckdb.connect(str(PROCESSED / "chuvas.duckdb"), read_only=True)
     try:
         ultimo = con.execute(
-            "SELECT municipios_emergencia, mortes FROM balancos "
-            "ORDER BY data_balanco DESC LIMIT 1").fetchone()
+            "SELECT municipios_emergencia, mortes FROM balancos ORDER BY data_balanco DESC LIMIT 1"
+        ).fetchone()
         regioes = con.execute("SELECT regiao, municipios FROM vw_emergencia_por_regiao").fetchall()
     finally:
         con.close()

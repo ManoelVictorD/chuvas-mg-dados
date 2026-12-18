@@ -24,11 +24,13 @@ def test_relatorio_contem_numeros_das_metricas():
 
 def test_relatorio_escapa_payload_xss():
     metricas = calcular_metricas()
-    metricas["divergencias"] = [{
-        "item": "<script>alert(1)</script>",
-        "status": "A VERIFICAR",
-        "alegacao": "<img src=x onerror=alert(1)>",
-    }]
+    metricas["divergencias"] = [
+        {
+            "item": "<script>alert(1)</script>",
+            "status": "A VERIFICAR",
+            "alegacao": "<img src=x onerror=alert(1)>",
+        }
+    ]
     html = gerar_relatorio(metricas)
     assert "<script>alert(1)</script>" not in html
     assert "&lt;script&gt;" in html

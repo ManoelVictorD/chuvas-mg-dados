@@ -12,6 +12,7 @@ substitui o destino no sucesso — falha no meio nunca deixa dataset pela
 metade. Célula de CSV processado que começa com = + - @ (fórmula de
 planilha) é neutralizada com apóstrofo.
 """
+
 from __future__ import annotations
 
 import json
@@ -81,38 +82,50 @@ def _construir_duckdb_em(caminho: Path) -> None:
             "CAST(desalojados AS INTEGER) AS desalojados, "
             "CAST(desabrigados AS INTEGER) AS desabrigados, "
             "CAST(afetados AS INTEGER) AS afetados, precisao, fonte_id "
-            "FROM read_csv_auto(?)", [str(RAW / "balancos.csv")])
+            "FROM read_csv_auto(?)",
+            [str(RAW / "balancos.csv")],
+        )
         con.execute(
             "CREATE TABLE mortes AS SELECT CAST(data AS DATE) AS data, municipio, regiao, "
-            "circunstancia, fonte_id FROM read_csv_auto(?)", [str(RAW / "mortes.csv")])
+            "circunstancia, fonte_id FROM read_csv_auto(?)",
+            [str(RAW / "mortes.csv")],
+        )
         con.execute(
             "CREATE TABLE municipios_emergencia AS SELECT municipio, regiao, "
             "CAST(data_balanco AS DATE) AS data_balanco, fonte_id FROM read_csv_auto(?)",
-            [str(RAW / "municipios_emergencia.csv")])
+            [str(RAW / "municipios_emergencia.csv")],
+        )
         con.execute(
             "CREATE TABLE chuvas_mensais AS SELECT local, estacao, periodo, "
             "CAST(acumulado_mm AS DOUBLE) AS acumulado_mm, "
             "CAST(normal_mm AS DOUBLE) AS normal_mm, observacao, fonte_id "
-            "FROM read_csv_auto(?)", [str(RAW / "chuvas_mensais.csv")])
+            "FROM read_csv_auto(?)",
+            [str(RAW / "chuvas_mensais.csv")],
+        )
         con.execute(
             "CREATE TABLE eventos_extremos AS SELECT CAST(data AS DATE) AS data, local, "
             "descricao, CAST(acumulado_mm AS DOUBLE) AS acumulado_mm, janela, fonte_id "
-            "FROM read_csv_auto(?)", [str(RAW / "eventos_extremos.csv")])
+            "FROM read_csv_auto(?)",
+            [str(RAW / "eventos_extremos.csv")],
+        )
         con.execute(
             "CREATE OR REPLACE VIEW vw_evolucao_balancos AS "
             "SELECT data_balanco, municipios_emergencia, "
             "municipios_emergencia - LAG(municipios_emergencia) OVER (ORDER BY data_balanco) "
             "AS variacao_emergencia, mortes, desalojados, desabrigados, afetados "
-            "FROM balancos ORDER BY data_balanco")
+            "FROM balancos ORDER BY data_balanco"
+        )
         con.execute(
             "CREATE OR REPLACE VIEW vw_emergencia_por_regiao AS "
             "SELECT regiao, COUNT(*) AS municipios FROM municipios_emergencia "
-            "GROUP BY regiao ORDER BY municipios DESC, regiao")
+            "GROUP BY regiao ORDER BY municipios DESC, regiao"
+        )
         con.execute(
             "CREATE OR REPLACE VIEW vw_chuva_vs_normal AS "
             "SELECT local, estacao, periodo, acumulado_mm, normal_mm, "
             "ROUND(acumulado_mm / NULLIF(normal_mm, 0) * 100, 1) AS pct_da_normal "
-            "FROM chuvas_mensais ORDER BY pct_da_normal DESC NULLS LAST, local, estacao")
+            "FROM chuvas_mensais ORDER BY pct_da_normal DESC NULLS LAST, local, estacao"
+        )
     finally:
         con.close()
 
@@ -137,12 +150,16 @@ def construir_dataset() -> dict:
 
 def resumo_build(metricas: dict) -> str:
     ultimo = metricas["ultimo_balanco"]
-    return json.dumps({
-        "ultimo_balanco": ultimo["data_balanco"],
-        "municipios_emergencia": ultimo["municipios_emergencia"],
-        "mortes": ultimo["mortes"],
-        "desalojados": ultimo["desalojados"],
-        "desabrigados": ultimo["desabrigados"],
-        "afetados": ultimo["afetados"],
-        "a_verificar": metricas["a_verificar_total"],
-    }, ensure_ascii=False, indent=2)
+    return json.dumps(
+        {
+            "ultimo_balanco": ultimo["data_balanco"],
+            "municipios_emergencia": ultimo["municipios_emergencia"],
+            "mortes": ultimo["mortes"],
+            "desalojados": ultimo["desalojados"],
+            "desabrigados": ultimo["desabrigados"],
+            "afetados": ultimo["afetados"],
+            "a_verificar": metricas["a_verificar_total"],
+        },
+        ensure_ascii=False,
+        indent=2,
+    )

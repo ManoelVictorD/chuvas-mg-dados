@@ -3,6 +3,7 @@
 Toda agregação é ordenada explicitamente (desempate por nome) para a
 saída ser determinística byte a byte entre execuções e entre máquinas.
 """
+
 from __future__ import annotations
 
 import json
@@ -88,44 +89,56 @@ def calcular_metricas() -> dict:
     anterior_emerg = None
     for r in balancos.iter_rows(named=True):
         emerg = _int(r["municipios_emergencia"])
-        serie.append({
-            "data_balanco": r["data_balanco"],
-            "municipios_emergencia": emerg,
-            "variacao_emergencia": None if anterior_emerg is None or emerg is None else emerg - anterior_emerg,
-            "eventos_adversos": _int(r["eventos_adversos"]),
-            "municipios_com_eventos": _int(r["municipios_com_eventos"]),
-            "mortes": _int(r["mortes"]),
-            "desalojados": _int(r["desalojados"]),
-            "desabrigados": _int(r["desabrigados"]),
-            "afetados": _int(r["afetados"]),
-            "fonte_id": r["fonte_id"],
-        })
+        serie.append(
+            {
+                "data_balanco": r["data_balanco"],
+                "municipios_emergencia": emerg,
+                "variacao_emergencia": None
+                if anterior_emerg is None or emerg is None
+                else emerg - anterior_emerg,
+                "eventos_adversos": _int(r["eventos_adversos"]),
+                "municipios_com_eventos": _int(r["municipios_com_eventos"]),
+                "mortes": _int(r["mortes"]),
+                "desalojados": _int(r["desalojados"]),
+                "desabrigados": _int(r["desabrigados"]),
+                "afetados": _int(r["afetados"]),
+                "fonte_id": r["fonte_id"],
+            }
+        )
         anterior_emerg = emerg
     ultimo = serie[-1]
     primeiro = serie[0]
 
     por_regiao = (
-        municipios.group_by("regiao").len()
-        .sort(["len", "regiao"], descending=[True, False])
+        municipios.group_by("regiao").len().sort(["len", "regiao"], descending=[True, False])
     )
     chuvas_lista = []
     for r in chuvas.iter_rows(named=True):
         acumulado = _float_finito(r["acumulado_mm"])
         normal = None if r["normal_mm"] is None else _float_finito(r["normal_mm"])
-        chuvas_lista.append({
-            "local": r["local"], "estacao": r["estacao"], "periodo": r["periodo"],
-            "acumulado_mm": acumulado, "normal_mm": normal,
-            "pct_da_normal": None if normal is None else round(acumulado / normal * 100, 1),
-            "observacao": r["observacao"], "fonte_id": r["fonte_id"],
-        })
+        chuvas_lista.append(
+            {
+                "local": r["local"],
+                "estacao": r["estacao"],
+                "periodo": r["periodo"],
+                "acumulado_mm": acumulado,
+                "normal_mm": normal,
+                "pct_da_normal": None if normal is None else round(acumulado / normal * 100, 1),
+                "observacao": r["observacao"],
+                "fonte_id": r["fonte_id"],
+            }
+        )
     chuvas_lista.sort(key=lambda c: (-(c["pct_da_normal"] or 0), c["local"], c["estacao"]))
 
-    comp = [{
-        "data_referencia": r["data_referencia"],
-        "municipios_emergencia": _int(r["municipios_emergencia"]),
-        "desalojados": _int(r["desalojados"]),
-        "desabrigados": _int(r["desabrigados"]),
-    } for r in comparativo.iter_rows(named=True)]
+    comp = [
+        {
+            "data_referencia": r["data_referencia"],
+            "municipios_emergencia": _int(r["municipios_emergencia"]),
+            "desalojados": _int(r["desalojados"]),
+            "desabrigados": _int(r["desabrigados"]),
+        }
+        for r in comparativo.iter_rows(named=True)
+    ]
 
     if len(mortes) != ultimo["mortes"]:
         raise ValueError(
@@ -133,7 +146,9 @@ def calcular_metricas() -> dict:
             f"({ultimo['mortes']} mortes)"
         )
     # Lista nominal de municípios: data derivada dos dados, não digitada.
-    datas_lista = sorted({str(v) for v in municipios["data_balanco"].to_list()}) if len(municipios) else []
+    datas_lista = (
+        sorted({str(v) for v in municipios["data_balanco"].to_list()}) if len(municipios) else []
+    )
     data_lista = datas_lista[-1] if datas_lista else ""
     sufixo_lista = data_lista.replace("-", "_")
     por_regiao_lista = [
@@ -159,8 +174,10 @@ def calcular_metricas() -> dict:
         "mortes_total": len(mortes),
         "mortes_por_regiao": [
             {"regiao": r["regiao"], "mortes": r["len"]}
-            for r in mortes.group_by("regiao").len()
-            .sort(["len", "regiao"], descending=[True, False]).iter_rows(named=True)
+            for r in mortes.group_by("regiao")
+            .len()
+            .sort(["len", "regiao"], descending=[True, False])
+            .iter_rows(named=True)
         ],
         # Chave genérica (consumidores novos) + chave datada derivada da
         # data real da lista (compatibilidade, sem envelhecer digitada).

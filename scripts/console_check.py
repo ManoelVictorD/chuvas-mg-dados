@@ -5,12 +5,20 @@ Playwright e lê o console DE VERDADE: qualquer mensagem, pageerror ou
 requisição que falhe reprova o check. O executável vem de
 CHROMIUM_EXECUTABLE (ex.: /usr/bin/google-chrome no runner).
 """
+
 from __future__ import annotations
-import functools, http.server, os, sys, threading
+
+import functools
+import http.server
+import os
+import sys
+import threading
 from pathlib import Path
+
 
 def check(url: str) -> list[str]:
     from playwright.sync_api import sync_playwright
+
     problems: list[str] = []
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_EXECUTABLE"))
@@ -23,6 +31,7 @@ def check(url: str) -> list[str]:
             page.wait_for_timeout(400)
         browser.close()
     return problems
+
 
 def main() -> int:
     docs = Path(__file__).resolve().parent.parent / "docs"
@@ -41,6 +50,7 @@ def main() -> int:
         return 1
     print("console silencioso: 0 mensagens (index + metodologia + fontes)")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

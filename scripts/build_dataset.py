@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Valida os CSVs brutos, constrói o DuckDB e gera as métricas (Gold)."""
+
 import sys
 from pathlib import Path
 

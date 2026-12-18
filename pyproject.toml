@@ -51,3 +51,8 @@ ignore_missing_imports = true
 [[tool.mypy.overrides]]
 module = ["duckdb", "polars"]
 ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 100
+[tool.ruff.lint]
+select = ["E","F","I","UP","B"]

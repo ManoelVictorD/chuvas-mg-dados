@@ -5,6 +5,7 @@ O comportamento no navegador é exercitado por scripts/visual_regression.py
 "Nenhum município…" e dados bloqueados mostram "Erro ao carregar…").
 Aqui o contrato estático que sustenta esses estados fica travado.
 """
+
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,6 +35,14 @@ def test_estado_erro_dados_ausentes_com_recuperacao():
 
 def test_visual_regression_exercita_estados_no_navegador():
     script = (ROOT / "scripts" / "visual_regression.py").read_text(encoding="utf-8")
-    for trecho in ("desktop", "tablet", "mobile", "screenshot", "baseline",
-                   "Nenhum município", "Erro ao carregar", "carregando"):
+    for trecho in (
+        "desktop",
+        "tablet",
+        "mobile",
+        "screenshot",
+        "baseline",
+        "Nenhum município",
+        "Erro ao carregar",
+        "carregando",
+    ):
         assert trecho in script, trecho

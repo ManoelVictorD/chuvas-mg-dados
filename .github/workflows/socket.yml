@@ -2,7 +2,7 @@
 # Caminho gratuito, sem conta e sem token (mode: firewall-free, docs.socket.dev).
 # O job falha se um pacote malicioso/suspeito estiver no lockfile.
 # Para Python, o firewall envolve o pip: `sfw pip install` instala com
-# verificação comportamental (o mesmo padrão do `sfw npm ci` dos repos Node).
+# verificação comportamental (o mesmo padrão do `sfw npm ci --ignore-scripts` dos repos Node).
 name: socket
 on:
   pull_request:
@@ -10,6 +10,9 @@ on:
     branches: [main]
   schedule:
     - cron: '0 7 * * 1'
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 

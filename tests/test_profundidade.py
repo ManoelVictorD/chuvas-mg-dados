@@ -44,6 +44,7 @@ def _balancos(**over):
 
 # --- validate: colunas/nulos --------------------------------------------------
 
+
 def test_coluna_ausente_nula_e_vazia_sao_erros_distintos():
     df = _balancos().drop("precisao")
     assert any("precisao" in e for e in validar_colunas_e_nulos("balancos.csv", df))
@@ -61,22 +62,26 @@ def test_carregar_csv_ausente_erro_claro():
 
 # --- validate: balancos --------------------------------------------------------
 
+
 def test_balancos_integro_sem_erros():
     assert validar_balancos(_balancos()) == []
 
 
-@pytest.mark.parametrize("over,trecho", [
-    ({"data_balanco": ["01/11/2026", "2026-11-08"]}, "inválida"),
-    ({"data_balanco": ["2023-12-31", "2026-11-08"]}, "inválida"),   # fora da janela
-    ({"data_balanco": ["2027-01-01", "2026-11-08"]}, "inválida"),   # futuro fora da janela
-    ({"data_balanco": ["2026-02-30", "2026-11-08"]}, "inválida"),   # data inexistente
-    ({"data_balanco": ["2026-11-01", "2026-11-01"]}, "duplicada"),
-    ({"mortes": ["2", "1"]}, "não podem diminuir"),
-    ({"municipios_emergencia": ["12", "10"]}, "não podem diminuir"),
-    ({"afetados": ["-5", "600"]}, "negativo"),
-    ({"afetados": ["muitos", "600"]}, "não-inteiro"),
-    ({"afetados": ["1.5", "600"]}, "não-inteiro"),
-])
+@pytest.mark.parametrize(
+    "over,trecho",
+    [
+        ({"data_balanco": ["01/11/2026", "2026-11-08"]}, "inválida"),
+        ({"data_balanco": ["2023-12-31", "2026-11-08"]}, "inválida"),  # fora da janela
+        ({"data_balanco": ["2027-01-01", "2026-11-08"]}, "inválida"),  # futuro fora da janela
+        ({"data_balanco": ["2026-02-30", "2026-11-08"]}, "inválida"),  # data inexistente
+        ({"data_balanco": ["2026-11-01", "2026-11-01"]}, "duplicada"),
+        ({"mortes": ["2", "1"]}, "não podem diminuir"),
+        ({"municipios_emergencia": ["12", "10"]}, "não podem diminuir"),
+        ({"afetados": ["-5", "600"]}, "negativo"),
+        ({"afetados": ["muitos", "600"]}, "não-inteiro"),
+        ({"afetados": ["1.5", "600"]}, "não-inteiro"),
+    ],
+)
 def test_balancos_reprova_dado_ruim(over, trecho):
     erros = validar_balancos(_balancos(**over))
     assert any(trecho in e for e in erros), erros
@@ -88,6 +93,7 @@ def test_balancos_opcional_nulo_nao_vira_erro_nem_zero():
 
 
 # --- validate: chuvas / datas / enums ------------------------------------------
+
 
 def test_chuvas_acumulado_e_normal_invalidos():
     ok = pl.DataFrame({"acumulado_mm": ["120.5"], "normal_mm": ["100"]})
@@ -126,6 +132,7 @@ def test_enums_fechados_e_periodo():
 
 # --- charts ---------------------------------------------------------------------
 
+
 def test_grafico_vazio_e_dimensoes_invalidas():
     assert grafico_barras([], "r", "v") == "<p>Sem dados.</p>"
     assert grafico_barras_horizontais([], "r", "v") == "<p>Sem dados.</p>"
@@ -141,8 +148,7 @@ def test_grafico_vazio_e_dimensoes_invalidas():
 
 
 def test_grafico_escapa_rotulo_e_sufixo_e_proporcao():
-    itens = [{"r": '<script>alert(1)</script>', "v": 50},
-             {"r": "b", "v": 100}]
+    itens = [{"r": "<script>alert(1)</script>", "v": 50}, {"r": "b", "v": 100}]
     svg = grafico_barras(itens, "r", "v", sufixo='"><img')
     assert "<script>" not in svg and "<img" not in svg
     assert "&lt;script&gt;" in svg
@@ -159,9 +165,18 @@ def test_esc_aspas_e_tipos():
 
 # --- metrics ----------------------------------------------------------------------
 
-@pytest.mark.parametrize("valor,esperado", [
-    ("42", 42), (42, 42), ("42.0", 42), (42.0, 42), ("-3", -3), (None, None),
-])
+
+@pytest.mark.parametrize(
+    "valor,esperado",
+    [
+        ("42", 42),
+        (42, 42),
+        ("42.0", 42),
+        (42.0, 42),
+        ("-3", -3),
+        (None, None),
+    ],
+)
 def test_int_estrito_aceita(valor, esperado):
     assert _int(valor) == esperado
 
@@ -189,18 +204,31 @@ def test_salvar_metricas_roundtrip_e_recusa_nan(tmp_path, monkeypatch):
 
 def test_resumo_build_extrai_so_os_campos_do_resumo():
     metricas = {
-        "ultimo_balanco": {"data_balanco": "2026-11-08", "municipios_emergencia": 12,
-                           "mortes": 2, "desalojados": 120, "desabrigados": 12,
-                           "afetados": 600, "extra": "fora"},
+        "ultimo_balanco": {
+            "data_balanco": "2026-11-08",
+            "municipios_emergencia": 12,
+            "mortes": 2,
+            "desalojados": 120,
+            "desabrigados": 12,
+            "afetados": 600,
+            "extra": "fora",
+        },
         "a_verificar_total": 3,
     }
     resumo = json.loads(resumo_build(metricas))
-    assert resumo == {"ultimo_balanco": "2026-11-08", "municipios_emergencia": 12,
-                      "mortes": 2, "desalojados": 120, "desabrigados": 12,
-                      "afetados": 600, "a_verificar": 3}
+    assert resumo == {
+        "ultimo_balanco": "2026-11-08",
+        "municipios_emergencia": 12,
+        "mortes": 2,
+        "desalojados": 120,
+        "desabrigados": 12,
+        "afetados": 600,
+        "a_verificar": 3,
+    }
 
 
 # --- report ------------------------------------------------------------------------
+
 
 def test_formatadores_do_relatorio():
     assert _fmt(None) == "não publicado"
@@ -210,11 +238,16 @@ def test_formatadores_do_relatorio():
 
 
 def test_lista_municipios_chave_generica_datada_e_ausente():
-    generica = {"municipios_emergencia_lista": {"data_balanco": "2026-11-08",
-                                                "total": 2, "por_regiao": []}}
+    generica = {
+        "municipios_emergencia_lista": {"data_balanco": "2026-11-08", "total": 2, "por_regiao": []}
+    }
     assert _lista_municipios(generica)["total"] == 2
-    datada = {"emergencia_por_regiao_2026_11_08": [{"regiao": "Central", "municipios": 3},
-                                                   {"regiao": "Zona da Mata", "municipios": 4}]}
+    datada = {
+        "emergencia_por_regiao_2026_11_08": [
+            {"regiao": "Central", "municipios": 3},
+            {"regiao": "Zona da Mata", "municipios": 4},
+        ]
+    }
     lista = _lista_municipios(datada)
     assert lista["data_balanco"] == "2026-11-08" and lista["total"] == 7
     assert _lista_municipios({}) == {"data_balanco": "", "total": 0, "por_regiao": []}

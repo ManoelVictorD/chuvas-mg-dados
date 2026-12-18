@@ -4,6 +4,7 @@
 Se os dois motores discordarem, o script sai com erro — é a trava contra
 número errado silencioso no relatório e no dashboard.
 """
+
 import sys
 from pathlib import Path
 
@@ -23,13 +24,15 @@ def main() -> int:
     con = duckdb.connect(str(caminho_duck), read_only=True)
     try:
         duck_ultimo = con.execute(
-            "SELECT municipios_emergencia, mortes FROM balancos "
-            "ORDER BY data_balanco DESC LIMIT 1").fetchone()
+            "SELECT municipios_emergencia, mortes FROM balancos ORDER BY data_balanco DESC LIMIT 1"
+        ).fetchone()
         duck_regiao = con.execute(
-            "SELECT regiao, municipios FROM vw_emergencia_por_regiao").fetchall()
+            "SELECT regiao, municipios FROM vw_emergencia_por_regiao"
+        ).fetchall()
         duck_chuva = con.execute(
             "SELECT local, pct_da_normal FROM vw_chuva_vs_normal "
-            "WHERE pct_da_normal IS NOT NULL ORDER BY pct_da_normal DESC LIMIT 1").fetchone()
+            "WHERE pct_da_normal IS NOT NULL ORDER BY pct_da_normal DESC LIMIT 1"
+        ).fetchone()
         duck_total = con.execute("SELECT COUNT(*) FROM balancos").fetchone()[0]
     finally:
         con.close()
@@ -49,13 +52,22 @@ def main() -> int:
         return 1
     polars_ultimo = (int(balancos["municipios_emergencia"][-1]), int(balancos["mortes"][-1]))
     municipios = pl.read_csv(RAW / "municipios_emergencia.csv", infer_schema_length=0)
-    polars_regiao = [(r["regiao"], r["len"]) for r in
-                     municipios.group_by("regiao").len()
-                     .sort(["len", "regiao"], descending=[True, False]).iter_rows(named=True)]
+    polars_regiao = [
+        (r["regiao"], r["len"])
+        for r in municipios.group_by("regiao")
+        .len()
+        .sort(["len", "regiao"], descending=[True, False])
+        .iter_rows(named=True)
+    ]
     chuvas = pl.read_csv(RAW / "chuvas_mensais.csv", infer_schema_length=0).with_columns(
-        (pl.col("acumulado_mm").cast(pl.Float64, strict=False)
-         / pl.col("normal_mm").cast(pl.Float64, strict=False) * 100)
-        .round(1).alias("pct"))
+        (
+            pl.col("acumulado_mm").cast(pl.Float64, strict=False)
+            / pl.col("normal_mm").cast(pl.Float64, strict=False)
+            * 100
+        )
+        .round(1)
+        .alias("pct")
+    )
     com_pct = chuvas.filter(pl.col("pct").is_not_null() & pl.col("pct").is_finite())
     if not len(com_pct):
         print("chuvas_mensais.csv sem % da normal calculável.")
@@ -75,8 +87,10 @@ def main() -> int:
         for erro in erros:
             print("-", erro)
         return 1
-    print(f"OK cross-engine: último balanço {polars_ultimo}, "
-          f"{len(polars_regiao)} regiões, maior % da normal {polars_chuva}")
+    print(
+        f"OK cross-engine: último balanço {polars_ultimo}, "
+        f"{len(polars_regiao)} regiões, maior % da normal {polars_chuva}"
+    )
     return 0
 
 

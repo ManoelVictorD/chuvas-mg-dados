@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Gera report/index.html a partir de data/processed/metricas.json."""
+
 import sys
 from pathlib import Path
 

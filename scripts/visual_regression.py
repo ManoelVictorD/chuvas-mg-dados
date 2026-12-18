@@ -11,6 +11,7 @@ de dados (scripts de dados bloqueados) mostra mensagem de erro.
 Uso: python scripts/visual_regression.py [--update-baselines]
 Baseline só atualiza com --update-baselines após revisão visual.
 """
+
 from __future__ import annotations
 
 import functools
@@ -37,9 +38,9 @@ def decode_png(buf: bytes):
     off, width, height, color_type, bit_depth = 8, 0, 0, 6, 8
     idat = []
     while off < len(buf):
-        (length,) = struct.unpack(">I", buf[off:off + 4])
-        tipo = buf[off + 4:off + 8]
-        dados = buf[off + 8:off + 8 + length]
+        (length,) = struct.unpack(">I", buf[off : off + 4])
+        tipo = buf[off + 4 : off + 8]
+        dados = buf[off + 8 : off + 8 + length]
         if tipo == b"IHDR":
             width, height = struct.unpack(">II", dados[:8])
             bit_depth, color_type = dados[8], dados[9]
@@ -59,7 +60,7 @@ def decode_png(buf: bytes):
     for y in range(height):
         filtro = bruto[pos]
         pos += 1
-        linha = bytearray(bruto[pos:pos + stride])
+        linha = bytearray(bruto[pos : pos + stride])
         pos += stride
         for i in range(stride):
             a = linha[i - canais] if i >= canais else 0
@@ -82,7 +83,7 @@ def decode_png(buf: bytes):
         anterior = linha
         for x in range(width):
             s, d = x * canais, (y * width + x) * 4
-            pixels[d:d + 3] = linha[s:s + 3]
+            pixels[d : d + 3] = linha[s : s + 3]
             pixels[d + 3] = linha[s + 3] if canais == 4 else 255
     return width, height, bytes(pixels)
 
@@ -100,8 +101,9 @@ def diff_blocos(atual, baseline) -> float:
             for y in range(by, min(by + BLOCO, height), 2):
                 for x in range(bx, min(bx + BLOCO, width), 2):
                     i = (y * width + x) * 4
-                    soma += (abs(pa[i] - pb[i]) + abs(pa[i + 1] - pb[i + 1])
-                             + abs(pa[i + 2] - pb[i + 2]))
+                    soma += (
+                        abs(pa[i] - pb[i]) + abs(pa[i + 1] - pb[i + 1]) + abs(pa[i + 2] - pb[i + 2])
+                    )
                     n += 1
             if soma / (n * 3) > LIMIAR_BLOCO:
                 divergentes += 1
@@ -126,12 +128,14 @@ def main() -> int:
     try:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(
-                executable_path=os.environ.get("CHROMIUM_EXECUTABLE") or None,
-                args=["--no-sandbox"])
+                executable_path=os.environ.get("CHROMIUM_EXECUTABLE") or None, args=["--no-sandbox"]
+            )
             for nome, width, height in VIEWPORTS:
                 contexto = browser.new_context(
                     viewport={"width": width, "height": height},
-                    bypass_csp=True, reduced_motion="reduce")
+                    bypass_csp=True,
+                    reduced_motion="reduce",
+                )
                 page = contexto.new_page()
                 mensagens = []
                 page.on("console", lambda m: mensagens.append(f"{m.type}: {m.text}"))
@@ -157,14 +161,20 @@ def main() -> int:
                 baseline = BASELINES / f"{nome}.png"
                 if atualizar:
                     baseline.write_bytes(shot)
-                    print(f"{nome} {width}x{height}: baseline gravada ({len(shot)} bytes), overflow={qa['overflow']}px")
+                    print(
+                        f"{nome} {width}x{height}: baseline gravada ({len(shot)} bytes), overflow={qa['overflow']}px"
+                    )
                 elif not baseline.exists():
                     falhas.append(f"{nome}: baseline ausente em tests/visual-baselines/{nome}.png")
                 else:
                     divergencia = diff_blocos(decode_png(shot), decode_png(baseline.read_bytes()))
-                    print(f"{nome} {width}x{height}: diff vs baseline = {divergencia * 100:.2f}% de blocos (máx {MAX_DIVERGENTE * 100:.0f}%), overflow={qa['overflow']}px")
+                    print(
+                        f"{nome} {width}x{height}: diff vs baseline = {divergencia * 100:.2f}% de blocos (máx {MAX_DIVERGENTE * 100:.0f}%), overflow={qa['overflow']}px"
+                    )
                     if divergencia > MAX_DIVERGENTE:
-                        falhas.append(f"{nome}: regressão visual — {divergencia * 100:.2f}% de blocos divergem da baseline")
+                        falhas.append(
+                            f"{nome}: regressão visual — {divergencia * 100:.2f}% de blocos divergem da baseline"
+                        )
                 # Estados (desktop): vazio e erro exercitados de verdade.
                 if nome == "desktop":
                     page.evaluate("""() => {
@@ -179,7 +189,10 @@ def main() -> int:
                         falhas.append(f"estado vazio sem mensagem: {vazio!r}")
                     pagina_erro = contexto.new_page()
                     import re as _re
-                    pagina_erro.route(_re.compile(r"data-(metricas|listas)\.js"), lambda rota: rota.abort())
+
+                    pagina_erro.route(
+                        _re.compile(r"data-(metricas|listas)\.js"), lambda rota: rota.abort()
+                    )
                     pagina_erro.goto(url, wait_until="load", timeout=30000)
                     pagina_erro.wait_for_timeout(400)
                     erro = pagina_erro.inner_text("#carregando")
@@ -192,7 +205,9 @@ def main() -> int:
     if falhas:
         print("FALHOU:\n- " + "\n- ".join(falhas), file=sys.stderr)
         return 1
-    print("OK: regressão visual nos 3 viewports (desktop/tablet/mobile), estados carregando/vazio/erro e console silencioso.")
+    print(
+        "OK: regressão visual nos 3 viewports (desktop/tablet/mobile), estados carregando/vazio/erro e console silencioso."
+    )
     return 0
 
 

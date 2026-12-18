@@ -21,13 +21,14 @@ Regras (nunca quebram por dado ruim — baseline A10):
   inteiras — manifesto vazio ou parcial reprova;
 - a_verificar.csv nunca é usado como fato (é registro de divergências).
 """
+
 from __future__ import annotations
 
 import json
 import re
-from urllib.parse import urlparse
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlparse
 
 import polars as pl
 
@@ -40,7 +41,13 @@ OBRIGATORIOS = {
     "municipios_emergencia.csv": ["municipio", "regiao", "data_balanco", "fonte_id"],
     "chuvas_mensais.csv": ["local", "estacao", "periodo", "acumulado_mm", "observacao", "fonte_id"],
     "eventos_extremos.csv": ["data", "local", "descricao", "acumulado_mm", "janela", "fonte_id"],
-    "comparativo_anos.csv": ["data_referencia", "municipios_emergencia", "desalojados", "desabrigados", "fonte_id"],
+    "comparativo_anos.csv": [
+        "data_referencia",
+        "municipios_emergencia",
+        "desalojados",
+        "desabrigados",
+        "fonte_id",
+    ],
     "alertas.csv": ["data", "orgao", "tipo", "abrangencia", "detalhe", "fonte_id"],
     "temporada_anterior.csv": ["item", "valor", "detalhe", "fonte_id"],
     "a_verificar.csv": ["item", "alegacao", "status", "fonte_consultada"],
@@ -51,10 +58,20 @@ DATA_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 JANELA = (date(2024, 1, 1), date(2026, 12, 31))
 PRECISOES = {"aproximado", "exato"}
 REGIOES = {
-    "Alto Paranaíba", "Campo das Vertentes", "Central", "Jequitinhonha",
-    "Metropolitana", "Noroeste de Minas", "Norte de Minas", "Oeste de Minas",
-    "Sul de Minas", "Triângulo Mineiro", "Vale do Jequitinhonha",
-    "Vale do Mucuri", "Vale do Rio Doce", "Zona da Mata",
+    "Alto Paranaíba",
+    "Campo das Vertentes",
+    "Central",
+    "Jequitinhonha",
+    "Metropolitana",
+    "Noroeste de Minas",
+    "Norte de Minas",
+    "Oeste de Minas",
+    "Sul de Minas",
+    "Triângulo Mineiro",
+    "Vale do Jequitinhonha",
+    "Vale do Mucuri",
+    "Vale do Rio Doce",
+    "Zona da Mata",
 }
 STATUS_A_VERIFICAR = {"A VERIFICAR", "DIVERGENCIA"}
 # Coluna de data por arquivo (contrato completo, não só balanços/mortes).
@@ -132,8 +149,15 @@ def validar_balancos(df: pl.DataFrame) -> list[str]:
             erros.append(f"balancos.csv: data_balanco inválida: {valor}")
     if df["data_balanco"].is_duplicated().any():
         erros.append("balancos.csv: data_balanco duplicada")
-    for coluna in ["municipios_emergencia", "eventos_adversos", "municipios_com_eventos",
-                   "mortes", "desalojados", "desabrigados", "afetados"]:
+    for coluna in [
+        "municipios_emergencia",
+        "eventos_adversos",
+        "municipios_com_eventos",
+        "mortes",
+        "desalojados",
+        "desabrigados",
+        "afetados",
+    ]:
         if coluna not in df.columns:
             continue
         valores = df[coluna].cast(pl.Int64, strict=False)
@@ -145,7 +169,12 @@ def validar_balancos(df: pl.DataFrame) -> list[str]:
     mortes = df.sort("data_balanco")["mortes"].cast(pl.Int64, strict=False).drop_nulls().to_list()
     if mortes != sorted(mortes):
         erros.append("balancos.csv: mortes acumuladas não podem diminuir entre balanços")
-    emerg = df.sort("data_balanco")["municipios_emergencia"].cast(pl.Int64, strict=False).drop_nulls().to_list()
+    emerg = (
+        df.sort("data_balanco")["municipios_emergencia"]
+        .cast(pl.Int64, strict=False)
+        .drop_nulls()
+        .to_list()
+    )
     if emerg != sorted(emerg):
         erros.append("balancos.csv: municípios em emergência não podem diminuir na série")
     return erros
@@ -162,7 +191,6 @@ def validar_chuvas(df: pl.DataFrame, nome: str) -> list[str]:
         if (preenchidos & (normal.is_null() | ~normal.is_finite() | (normal <= 0))).any():
             erros.append(f"{nome}: normal_mm inválido")
     return erros
-
 
 
 def _inteiros_validos(df: pl.DataFrame, nome: str, colunas: list[str]) -> list[str]:
@@ -234,9 +262,7 @@ def validar_cruzado(dfs: dict[str, pl.DataFrame]) -> list[str]:
     if balancos is None or not len(balancos):
         return erros
     ordenados = balancos.sort("data_balanco")
-    por_data = {
-        str(r["data_balanco"]): r for r in ordenados.iter_rows(named=True)
-    }
+    por_data = {str(r["data_balanco"]): r for r in ordenados.iter_rows(named=True)}
     ultimo = ordenados.row(-1, named=True)
     mortes = dfs.get("mortes.csv")
     if mortes is not None:
@@ -273,9 +299,10 @@ def validar_cruzado(dfs: dict[str, pl.DataFrame]) -> list[str]:
             if balanco is None:
                 continue
             for campo in ("municipios_emergencia", "desalojados", "desabrigados"):
-                if _int_ou_none(r.get(campo)) is not None and _int_ou_none(
-                    balanco.get(campo)
-                ) is not None:
+                if (
+                    _int_ou_none(r.get(campo)) is not None
+                    and _int_ou_none(balanco.get(campo)) is not None
+                ):
                     if _int_ou_none(r[campo]) != _int_ou_none(balanco[campo]):
                         erros.append(
                             f"comparativo_anos.csv: {campo} em {r['data_referencia']} "

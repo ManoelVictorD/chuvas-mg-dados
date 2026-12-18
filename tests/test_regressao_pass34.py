@@ -8,11 +8,11 @@ from chuvas_mg_dados.charts import grafico_barras, grafico_barras_horizontais
 from chuvas_mg_dados.metrics import _gerado_em, _int, calcular_metricas
 from chuvas_mg_dados.report import gerar_relatorio
 from chuvas_mg_dados.validate import (
+    _inteiros_validos,
     validar_cruzado,
     validar_datas_e_chaves,
     validar_enums,
     validar_fontes,
-    _inteiros_validos,
 )
 
 
@@ -27,16 +27,24 @@ def test_datas_de_todos_arquivos_validadas():
         ("eventos_extremos.csv", {"data": ["lixo"], "local": ["Y"]}),
         ("comparativo_anos.csv", {"data_referencia": ["2027-13-01"]}),
         ("alertas.csv", {"data": [""], "orgao": ["INMET"], "tipo": ["alerta"]}),
-        ("fontes.csv", {"fonte_id": ["f1"], "data_publicacao": ["2026-12-12"],
-                        "data_acesso": ["ontem"]}),
+        (
+            "fontes.csv",
+            {"fonte_id": ["f1"], "data_publicacao": ["2026-12-12"], "data_acesso": ["ontem"]},
+        ),
     ]
     for nome, dados in casos:
         assert validar_datas_e_chaves(nome, _df(dados)), nome
 
 
 def test_duplicados_reprovam():
-    df = _df({"municipio": ["Ubá", "Ubá"], "regiao": ["Zona da Mata"] * 2,
-              "data_balanco": ["2026-11-18"] * 2, "fonte_id": ["f1", "f1"]})
+    df = _df(
+        {
+            "municipio": ["Ubá", "Ubá"],
+            "regiao": ["Zona da Mata"] * 2,
+            "data_balanco": ["2026-11-18"] * 2,
+            "fonte_id": ["f1", "f1"],
+        }
+    )
     erros = validar_datas_e_chaves("municipios_emergencia.csv", df)
     assert any("duplicada" in e for e in erros)
 
@@ -49,10 +57,10 @@ def test_enums_fechados():
 
 
 def test_numericos_comparativo_e_temporada():
-    df = _df({"municipios_emergencia": ["1.5"], "desalojados": ["-3"],
-              "desabrigados": ["10"]})
+    df = _df({"municipios_emergencia": ["1.5"], "desalojados": ["-3"], "desabrigados": ["10"]})
     erros = _inteiros_validos(
-        df, "comparativo_anos.csv",
+        df,
+        "comparativo_anos.csv",
         ["municipios_emergencia", "desalojados", "desabrigados"],
     )
     assert len(erros) == 2
@@ -60,8 +68,12 @@ def test_numericos_comparativo_e_temporada():
 
 
 def test_url_https_de_verdade():
-    for url in ["https://", "https://usuario" + chr(64) + "exemplo.com/x", "https://sem-dominio/x",
-                "http://exemplo.com"]:
+    for url in [
+        "https://",
+        "https://usuario" + chr(64) + "exemplo.com/x",
+        "https://sem-dominio/x",
+        "http://exemplo.com",
+    ]:
         df = _df({"fonte_id": ["f1"], "url": [url]})
         assert validar_fontes(df, {"f1"}), url
     ok = _df({"fonte_id": ["f1"], "url": ["https://exemplo.com.br/x"]})
@@ -69,13 +81,19 @@ def test_url_https_de_verdade():
 
 
 def test_cruzado_mortes_e_municipios():
-    balancos = _df({"data_balanco": ["2026-11-18"], "municipios_emergencia": ["28"],
-                    "mortes": ["2"], "desalojados": ["1500"], "desabrigados": ["93"]})
+    balancos = _df(
+        {
+            "data_balanco": ["2026-11-18"],
+            "municipios_emergencia": ["28"],
+            "mortes": ["2"],
+            "desalojados": ["1500"],
+            "desabrigados": ["93"],
+        }
+    )
     mortes = _df({"data": ["2026-11-01"] * 3, "municipio": ["A", "B", "C"]})
     municipios = _df({"municipio": ["A"], "data_balanco": ["2026-11-18"]})
     erros = validar_cruzado(
-        {"balancos.csv": balancos, "mortes.csv": mortes,
-         "municipios_emergencia.csv": municipios}
+        {"balancos.csv": balancos, "mortes.csv": mortes, "municipios_emergencia.csv": municipios}
     )
     assert any("mortes.csv" in e for e in erros)
     assert any("municipios_emergencia.csv" in e for e in erros)
@@ -101,10 +119,10 @@ def test_metricas_chave_generica_e_datada_derivada():
 # Gap 4 — relatório interpola, não digita
 def test_relatorio_sem_numero_digitado():
     metricas = calcular_metricas()
-    metricas["primeiro_balanco"] = {**metricas["primeiro_balanco"],
-                                    "municipios_emergencia": 41}
+    metricas["primeiro_balanco"] = {**metricas["primeiro_balanco"], "municipios_emergencia": 41}
     metricas["municipios_emergencia_lista"] = {
-        "data_balanco": "2026-11-18", "total": 99,
+        "data_balanco": "2026-11-18",
+        "total": 99,
         "por_regiao": [{"regiao": "Zona da Mata", "municipios": 33}],
     }
     html = gerar_relatorio(metricas)
@@ -120,8 +138,9 @@ def test_grafico_rejeita_nan_negativo_e_cor_script():
         with pytest.raises(ValueError):
             grafico_barras_horizontais([{"rotulo": "x", "valor": valor}], "rotulo", "valor")
     with pytest.raises(ValueError):
-        grafico_barras([{"rotulo": "x", "valor": 1}], "rotulo", "valor",
-                       cor='red"/><script>alert(1)</script>')
+        grafico_barras(
+            [{"rotulo": "x", "valor": 1}], "rotulo", "valor", cor='red"/><script>alert(1)</script>'
+        )
 
 
 # Gap 7 — CSV processado sem fórmula

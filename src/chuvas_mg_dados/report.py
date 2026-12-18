@@ -3,6 +3,7 @@
 Gerado de data/processed/metricas.json — nenhum número é digitado aqui.
 Toda string interpolada passa por escape (defesa contra XSS via dado).
 """
+
 from __future__ import annotations
 
 import json
@@ -81,7 +82,9 @@ def gerar_relatorio(metricas: dict | None = None) -> str:
     primeiro = metricas["primeiro_balanco"]
     serie = metricas["serie_balancos"]
     lista = _lista_municipios(metricas)
-    topo_regiao = lista["por_regiao"][0] if lista["por_regiao"] else {"regiao": "—", "municipios": 0}
+    topo_regiao = (
+        lista["por_regiao"][0] if lista["por_regiao"] else {"regiao": "—", "municipios": 0}
+    )
     dias_serie = (
         date.fromisoformat(ultimo["data_balanco"]) - date.fromisoformat(primeiro["data_balanco"])
     ).days
@@ -109,28 +112,44 @@ def gerar_relatorio(metricas: dict | None = None) -> str:
     detalhes_anterior = metricas.get("temporada_anterior_detalhes", {})
     detalhe_zona_mata = str(detalhes_anterior.get("mortes_zona_da_mata_fev_2026", "")).split(";")[0]
     grafico_emerg = grafico_barras(
-        [{"rotulo": _data_br(s["data_balanco"])[:5], "valor": s["municipios_emergencia"]}
-         for s in serie], "rotulo", "valor", cor=TIJOLO)
-    grafico_regiao = grafico_barras_horizontais(
-        lista["por_regiao"], "regiao", "municipios")
+        [
+            {"rotulo": _data_br(s["data_balanco"])[:5], "valor": s["municipios_emergencia"]}
+            for s in serie
+        ],
+        "rotulo",
+        "valor",
+        cor=TIJOLO,
+    )
+    grafico_regiao = grafico_barras_horizontais(lista["por_regiao"], "regiao", "municipios")
     grafico_comp = grafico_barras(
-        [{"rotulo": _data_br(c["data_referencia"]), "valor": c["municipios_emergencia"]}
-         for c in metricas["comparativo_anos"]], "rotulo", "valor", cor=VERDE)
+        [
+            {"rotulo": _data_br(c["data_referencia"]), "valor": c["municipios_emergencia"]}
+            for c in metricas["comparativo_anos"]
+        ],
+        "rotulo",
+        "valor",
+        cor=VERDE,
+    )
 
     linhas_balancos = "".join(
         f"<tr><td>{esc(_data_br(s['data_balanco']))}</td><td>{_fmt(s['municipios_emergencia'])}</td>"
         f"<td>{_fmt(s['eventos_adversos'])}</td><td>{_fmt(s['mortes'])}</td>"
         f"<td>{_fmt(s['desalojados'])}</td><td>{_fmt(s['desabrigados'])}</td>"
-        f"<td>{_fmt(s['afetados'])}</td></tr>" for s in serie)
+        f"<td>{_fmt(s['afetados'])}</td></tr>"
+        for s in serie
+    )
     linhas_chuvas = "".join(
         f"<tr><td>{esc(c['local'])}</td><td>{esc(c['estacao'])}</td><td>{esc(c['periodo'])}</td>"
-        f"<td>{c['acumulado_mm']:.1f}".replace(".", ",") + " mm</td>"
+        f"<td>{c['acumulado_mm']:.1f}".replace(".", ",")
+        + " mm</td>"
         f"<td>{('—' if c['normal_mm'] is None else format(c['normal_mm'], '.1f').replace('.', ',') + ' mm')}</td>"
         f"<td>{('—' if c['pct_da_normal'] is None else format(c['pct_da_normal'], '.1f').replace('.', ',') + '%')}</td></tr>"
-        for c in metricas["chuvas_mensais"])
+        for c in metricas["chuvas_mensais"]
+    )
     linhas_diverg = "".join(
         f"<tr><td>{esc(d['item'])}</td><td>{esc(d['status'])}</td><td>{esc(d['alegacao'])}</td></tr>"
-        for d in metricas["divergencias"])
+        for d in metricas["divergencias"]
+    )
     anterior = metricas["temporada_anterior"]
 
     return f"""<!DOCTYPE html>
@@ -152,16 +171,16 @@ def gerar_relatorio(metricas: dict | None = None) -> str:
 </div></header>
 <main class="wrap">
 <div class="kpis">
-<div class="kpi"><div class="n">{_fmt(ultimo['municipios_emergencia'])}</div><div class="l">municípios em situação de emergência (balanço de {_data_br(ultimo['data_balanco'])})</div></div>
-<div class="kpi"><div class="n">{_fmt(ultimo['mortes'])}</div><div class="l">mortes na temporada até {_data_br(ultimo['data_balanco'])}</div></div>
-<div class="kpi verde"><div class="n">{_fmt(ultimo['afetados'])}</div><div class="l">pessoas afetadas (aproximado, como publicado)</div></div>
-<div class="kpi verde"><div class="n">{_fmt(ultimo['desalojados'])}</div><div class="l">desalojados · {_fmt(ultimo['desabrigados'])} desabrigados</div></div>
-<div class="kpi"><div class="n">+{str(metricas['crescimento_emergencia_pct']).replace('.', ',')}%</div><div class="l">crescimento dos municípios em emergência desde {_data_br(primeiro['data_balanco'])}</div></div>
+<div class="kpi"><div class="n">{_fmt(ultimo["municipios_emergencia"])}</div><div class="l">municípios em situação de emergência (balanço de {_data_br(ultimo["data_balanco"])})</div></div>
+<div class="kpi"><div class="n">{_fmt(ultimo["mortes"])}</div><div class="l">mortes na temporada até {_data_br(ultimo["data_balanco"])}</div></div>
+<div class="kpi verde"><div class="n">{_fmt(ultimo["afetados"])}</div><div class="l">pessoas afetadas (aproximado, como publicado)</div></div>
+<div class="kpi verde"><div class="n">{_fmt(ultimo["desalojados"])}</div><div class="l">desalojados · {_fmt(ultimo["desabrigados"])} desabrigados</div></div>
+<div class="kpi"><div class="n">+{str(metricas["crescimento_emergencia_pct"]).replace(".", ",")}%</div><div class="l">crescimento dos municípios em emergência desde {_data_br(primeiro["data_balanco"])}</div></div>
 </div>
 
 <section>
 <h2>A temporada acelera antes do auge do verão</h2>
-<p>Em {_data_br(primeiro['data_balanco'])}, {_fmt(primeiro['municipios_emergencia'])} municípios haviam decretado situação de emergência. {dias_serie} dias depois, o balanço de {_data_br(ultimo['data_balanco'])} registra {_fmt(ultimo['municipios_emergencia'])} decretos, {_fmt(ultimo['eventos_adversos'])} eventos adversos em {_fmt(ultimo['municipios_com_eventos'])} municípios e {_fmt(ultimo['mortes'])} mortes — antes dos meses tradicionalmente mais chuvosos (dezembro a fevereiro). (Contexto de análise registrado em {esc(metricas['gerado_em'])}: influência de El Niño com pico previsto entre novembro de 2026 e janeiro de 2027.)</p>
+<p>Em {_data_br(primeiro["data_balanco"])}, {_fmt(primeiro["municipios_emergencia"])} municípios haviam decretado situação de emergência. {dias_serie} dias depois, o balanço de {_data_br(ultimo["data_balanco"])} registra {_fmt(ultimo["municipios_emergencia"])} decretos, {_fmt(ultimo["eventos_adversos"])} eventos adversos em {_fmt(ultimo["municipios_com_eventos"])} municípios e {_fmt(ultimo["mortes"])} mortes — antes dos meses tradicionalmente mais chuvosos (dezembro a fevereiro). (Contexto de análise registrado em {esc(metricas["gerado_em"])}: influência de El Niño com pico previsto entre novembro de 2026 e janeiro de 2027.)</p>
 <div class="grafico">{grafico_emerg}</div>
 <table><thead><tr><th>Balanço</th><th>Municípios em emergência</th><th>Eventos adversos</th><th>Mortes</th><th>Desalojados</th><th>Desabrigados</th><th>Afetados</th></tr></thead>
 <tbody>{linhas_balancos}</tbody></table>
@@ -169,14 +188,14 @@ def gerar_relatorio(metricas: dict | None = None) -> str:
 </section>
 
 <section>
-<h2>Onde a emergência se concentra ({_data_br(lista['data_balanco'])})</h2>
-<p>Dos {_fmt(lista['total'])} municípios em emergência no balanço de {_data_br(lista['data_balanco'])}, a região {esc(topo_regiao['regiao'])} responde por {_fmt(topo_regiao['municipios'])} — a mesma região do desastre de fevereiro de 2026.</p>
+<h2>Onde a emergência se concentra ({_data_br(lista["data_balanco"])})</h2>
+<p>Dos {_fmt(lista["total"])} municípios em emergência no balanço de {_data_br(lista["data_balanco"])}, a região {esc(topo_regiao["regiao"])} responde por {_fmt(topo_regiao["municipios"])} — a mesma região do desastre de fevereiro de 2026.</p>
 <div class="grafico">{grafico_regiao}</div>
 </section>
 
 <section>
 <h2>Chuva muito acima da normal</h2>
-<p>Em Juiz de Fora, a estação {esc(jf_nov['estacao']) if jf_nov else '—'} acumulou {_mm(jf_nov['acumulado_mm']) if jf_nov else '—'} em novembro de 2026 ({esc(jf_nov['observacao']) if jf_nov else ''}), contra a normal de {_mm(jf_nov['normal_mm']) if jf_nov and jf_nov['normal_mm'] else '—'}. Em Contagem, o acumulado de {_mm(contagem['acumulado_mm']) if contagem else '—'} ({esc(contagem['periodo']) if contagem else ''}) já passava do dobro da média do mês. Os demais acumulados, com estação e recorte exatos, estão na tabela.</p>
+<p>Em Juiz de Fora, a estação {esc(jf_nov["estacao"]) if jf_nov else "—"} acumulou {_mm(jf_nov["acumulado_mm"]) if jf_nov else "—"} em novembro de 2026 ({esc(jf_nov["observacao"]) if jf_nov else ""}), contra a normal de {_mm(jf_nov["normal_mm"]) if jf_nov and jf_nov["normal_mm"] else "—"}. Em Contagem, o acumulado de {_mm(contagem["acumulado_mm"]) if contagem else "—"} ({esc(contagem["periodo"]) if contagem else ""}) já passava do dobro da média do mês. Os demais acumulados, com estação e recorte exatos, estão na tabela.</p>
 <table><thead><tr><th>Local</th><th>Estação</th><th>Período</th><th>Acumulado</th><th>Normal</th><th>% da normal</th></tr></thead>
 <tbody>{linhas_chuvas}</tbody></table>
 <p class="nota">Acumulado local não é média estadual: a chuva varia entre municípios e entre bairros. Cada linha cita a estação e o recorte exatos da fonte.</p>
@@ -190,7 +209,7 @@ def gerar_relatorio(metricas: dict | None = None) -> str:
 
 <section>
 <h2>O contexto: fevereiro de 2026</h2>
-<p>A temporada anterior (2025/2026) foi a mais letal em Minas Gerais desde 2006: {_fmt(anterior['mortes_temporada_2025_2026_mg'])} mortes, puxadas pelo desastre da Zona da Mata — {_fmt(anterior['mortes_zona_da_mata_fev_2026'])} mortes ({esc(detalhe_zona_mata)}), mais de {_fmt(anterior['desalojados_zona_da_mata'])} desalojados e o fevereiro mais chuvoso da história de Juiz de Fora ({_mm(jf_fev['acumulado_mm']) if jf_fev else '—'} na estação {esc(jf_fev['estacao']) if jf_fev else '—'}). É contra esse pano de fundo que a temporada 2026/2027 começou.</p>
+<p>A temporada anterior (2025/2026) foi a mais letal em Minas Gerais desde 2006: {_fmt(anterior["mortes_temporada_2025_2026_mg"])} mortes, puxadas pelo desastre da Zona da Mata — {_fmt(anterior["mortes_zona_da_mata_fev_2026"])} mortes ({esc(detalhe_zona_mata)}), mais de {_fmt(anterior["desalojados_zona_da_mata"])} desalojados e o fevereiro mais chuvoso da história de Juiz de Fora ({_mm(jf_fev["acumulado_mm"]) if jf_fev else "—"} na estação {esc(jf_fev["estacao"]) if jf_fev else "—"}). É contra esse pano de fundo que a temporada 2026/2027 começou.</p>
 </section>
 
 <section>
@@ -206,7 +225,7 @@ def gerar_relatorio(metricas: dict | None = None) -> str:
 <p>Transcrição fiel dos balanços e boletins públicos para CSVs versionados (camada Bronze), validação de contrato com falha fechada, DuckDB + Polars calculando as mesmas agregações por dois motores e comparando o resultado, notebook reproduzível e este relatório gerado das métricas — nenhum número digitado à mão. Fontes completas em <code>data/raw/fontes.csv</code>, com URL e data de acesso.</p>
 </section>
 </main>
-<footer><div class="wrap">chuvas-mg-dados v{esc(metricas['versao'])} · gerado em {esc(metricas['gerado_em'])} · dados públicos (Defesa Civil MG, INMET, CEMADEN, prefeituras) · código e dados no GitHub: ManoelVictorD/chuvas-mg-dados · licença MIT</div></footer>
+<footer><div class="wrap">chuvas-mg-dados v{esc(metricas["versao"])} · gerado em {esc(metricas["gerado_em"])} · dados públicos (Defesa Civil MG, INMET, CEMADEN, prefeituras) · código e dados no GitHub: ManoelVictorD/chuvas-mg-dados · licença MIT</div></footer>
 </body>
 </html>
 """

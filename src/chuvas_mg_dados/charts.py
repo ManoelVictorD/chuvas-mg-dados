@@ -4,6 +4,7 @@ Identidade própria do projeto: papel de caderno de campo (#F7F3EA),
 verde-serra (#166534) para a chuva e vermelho-tijolo (#B91C1C) para a
 emergência. Todo texto interpolado passa por escape HTML.
 """
+
 from __future__ import annotations
 
 import html
@@ -44,9 +45,15 @@ def _validar(itens: list[dict], chave_valor: str, cor: str, largura: int) -> lis
     return valores
 
 
-def grafico_barras(itens: list[dict], chave_rotulo: str, chave_valor: str,
-                   cor: str = VERDE, largura: int = 880, altura: int = 320,
-                   sufixo: str = "") -> str:
+def grafico_barras(
+    itens: list[dict],
+    chave_rotulo: str,
+    chave_valor: str,
+    cor: str = VERDE,
+    largura: int = 880,
+    altura: int = 320,
+    sufixo: str = "",
+) -> str:
     """Barras verticais com rótulo e valor; itens já vêm ordenados."""
     if not itens:
         return "<p>Sem dados.</p>"
@@ -58,13 +65,17 @@ def grafico_barras(itens: list[dict], chave_rotulo: str, chave_valor: str,
     maximo = max(valores) or 1
     passo = (largura - 2 * margem_l) / len(itens)
     largura_barra = min(72, passo * 0.62)
-    partes = [f'<svg viewBox="0 0 {largura} {altura}" role="img" '
-              f'aria-label="Gráfico de barras" xmlns:xlink="urn:svg">']
+    partes = [
+        f'<svg viewBox="0 0 {largura} {altura}" role="img" '
+        f'aria-label="Gráfico de barras" xmlns:xlink="urn:svg">'
+    ]
     # grade horizontal (4 linhas)
     for fracao in (0.25, 0.5, 0.75, 1.0):
         y = margem_t + area_h * (1 - fracao)
-        partes.append(f'<line x1="{margem_l}" y1="{y:.1f}" x2="{largura - margem_l}" '
-                      f'y2="{y:.1f}" stroke="{GRADE}" stroke-width="1"/>')
+        partes.append(
+            f'<line x1="{margem_l}" y1="{y:.1f}" x2="{largura - margem_l}" '
+            f'y2="{y:.1f}" stroke="{GRADE}" stroke-width="1"/>'
+        )
     for idx, item in enumerate(itens):
         valor = valores[idx]
         h = area_h * valor / maximo
@@ -73,19 +84,23 @@ def grafico_barras(itens: list[dict], chave_rotulo: str, chave_valor: str,
         rotulo = esc(item[chave_rotulo])
         partes.append(
             f'<rect x="{x:.1f}" y="{y:.1f}" width="{largura_barra:.1f}" height="{h:.1f}" '
-            f'rx="4" fill="{esc(cor)}"><title>{rotulo}: {_fmt(valor)}{esc(sufixo)}</title></rect>')
+            f'rx="4" fill="{esc(cor)}"><title>{rotulo}: {_fmt(valor)}{esc(sufixo)}</title></rect>'
+        )
         partes.append(
             f'<text x="{x + largura_barra / 2:.1f}" y="{y - 8:.1f}" text-anchor="middle" '
-            f'font-size="14" font-weight="700" fill="{TINTA}">{_fmt(valor)}{esc(sufixo)}</text>')
+            f'font-size="14" font-weight="700" fill="{TINTA}">{_fmt(valor)}{esc(sufixo)}</text>'
+        )
         partes.append(
             f'<text x="{x + largura_barra / 2:.1f}" y="{margem_t + area_h + 22:.1f}" '
-            f'text-anchor="middle" font-size="12" fill="{CINZA}">{rotulo}</text>')
+            f'text-anchor="middle" font-size="12" fill="{CINZA}">{rotulo}</text>'
+        )
     partes.append("</svg>")
     return "".join(partes).replace(' xmlns:xlink="urn:svg"', "")
 
 
-def grafico_barras_horizontais(itens: list[dict], chave_rotulo: str, chave_valor: str,
-                               cor: str = TIJOLO, largura: int = 880) -> str:
+def grafico_barras_horizontais(
+    itens: list[dict], chave_rotulo: str, chave_valor: str, cor: str = TIJOLO, largura: int = 880
+) -> str:
     """Barras horizontais (ranking por região)."""
     if not itens:
         return "<p>Sem dados.</p>"
@@ -102,12 +117,15 @@ def grafico_barras_horizontais(itens: list[dict], chave_rotulo: str, chave_valor
         rotulo = esc(item[chave_rotulo])
         partes.append(
             f'<text x="{margem_l - 10}" y="{y + 19}" text-anchor="end" font-size="13" '
-            f'fill="{TINTA}">{rotulo}</text>')
+            f'fill="{TINTA}">{rotulo}</text>'
+        )
         partes.append(
             f'<rect x="{margem_l}" y="{y + 4}" width="{w:.1f}" height="20" rx="4" '
-            f'fill="{esc(cor)}"><title>{rotulo}: {_fmt(valor)}</title></rect>')
+            f'fill="{esc(cor)}"><title>{rotulo}: {_fmt(valor)}</title></rect>'
+        )
         partes.append(
             f'<text x="{margem_l + w + 8:.1f}" y="{y + 19}" font-size="13" '
-            f'font-weight="700" fill="{TINTA}">{_fmt(valor)}</text>')
+            f'font-weight="700" fill="{TINTA}">{_fmt(valor)}</text>'
+        )
     partes.append("</svg>")
     return "".join(partes)

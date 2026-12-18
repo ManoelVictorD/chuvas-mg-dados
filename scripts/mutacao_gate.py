@@ -1,6 +1,7 @@
 """Gate de mutação (A83): score do mutmut abaixo do break reprova.
 Uso: mutmut run && mutmut export-cicd-stats && python scripts/mutacao_gate.py <break>
 """
+
 import json
 import sys
 from pathlib import Path
