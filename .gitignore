@@ -19,3 +19,8 @@ tools-axe/node_modules/
 mutants/
 .coverage
 visual-actual/
+
+# Caches de ferramenta (nunca versionar)
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
