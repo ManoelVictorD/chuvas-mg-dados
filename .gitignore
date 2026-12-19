@@ -19,4 +19,3 @@ tools-axe/node_modules/
 mutants/
 .coverage
 visual-actual/
-.ruff_cache/

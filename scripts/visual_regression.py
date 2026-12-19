@@ -138,8 +138,13 @@ def main() -> int:
                 )
                 page = contexto.new_page()
                 mensagens = []
-                page.on("console", lambda m, mensagens=mensagens: mensagens.append(f"{m.type}: {m.text}"))
-                page.on("pageerror", lambda e, mensagens=mensagens: mensagens.append(f"pageerror: {e}"))
+                page.on(
+                    "console",
+                    lambda m, mensagens=mensagens: mensagens.append(f"{m.type}: {m.text}"),
+                )
+                page.on(
+                    "pageerror", lambda e, mensagens=mensagens: mensagens.append(f"pageerror: {e}")
+                )
                 page.goto(url, wait_until="load", timeout=30000)
                 page.add_style_tag(content="*{animation:none!important;transition:none!important}")
                 page.wait_for_timeout(700)
