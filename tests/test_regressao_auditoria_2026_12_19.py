@@ -3,6 +3,7 @@
 color-contrast no elemento code do rodape (3,99 para 1) e CLS causado
 pela remocao do aviso de carregamento em fluxo.
 """
+
 import re
 from pathlib import Path
 
@@ -10,9 +11,8 @@ RAIZ = Path(__file__).resolve().parents[1]
 
 
 def _luminancia(hexcor):
-    canais = [int(hexcor[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-    canais = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
-              for c in canais]
+    canais = [int(hexcor[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    canais = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in canais]
     return 0.2126 * canais[0] + 0.7152 * canais[1] + 0.0722 * canais[2]
 
 
