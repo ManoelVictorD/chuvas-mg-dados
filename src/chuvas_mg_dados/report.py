@@ -18,7 +18,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 PROCESSED = REPO_ROOT / "data" / "processed"
 
 CSS = """
-:root{--papel:#F7F3EA;--tinta:#1C1917;--verde:#166534;--tijolo:#B91C1C;--cinza:#78716C;--borda:#E7E0D2}
+:root{--papel:#F7F3EA;--tinta:#1C1917;--verde:#166534;--tijolo:#B91C1C;--cinza:#57534E;--borda:#E7E0D2}
 *{box-sizing:border-box}
 body{margin:0;font-family:Georgia,'Times New Roman',serif;color:var(--tinta);background:var(--papel);line-height:1.65}
 .wrap{max-width:960px;margin:0 auto;padding:0 1.25rem}
