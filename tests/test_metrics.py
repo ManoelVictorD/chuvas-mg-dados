@@ -10,11 +10,22 @@ from chuvas_mg_dados.metrics import _float_finito, _gerado_em, _int, _ler, calcu
 PUBLICADO = Path(__file__).resolve().parents[1] / "data" / "processed" / "metricas.json"
 
 
+_CACHE: dict = {}
+
+
 @pytest.fixture(scope="module")
 def metricas():
-    # Um cálculo por processo: cada teste chamando calcular_metricas()
-    # relia todos os CSVs e estourava o timeout de cada mutante.
-    return calcular_metricas()
+    # Um cálculo por processo, inclusive quando ele falha: sem cachear
+    # a exceção, o pytest re-tenta a fixture em cada teste e cada
+    # mutante relê todos os CSVs 8 vezes até o timeout do mutmut.
+    if "resultado" not in _CACHE:
+        try:
+            _CACHE["resultado"] = calcular_metricas()
+        except BaseException as exc:  # noqa: BLE001 - relançada abaixo
+            _CACHE["resultado"] = exc
+    if isinstance(_CACHE["resultado"], BaseException):
+        raise _CACHE["resultado"]
+    return _CACHE["resultado"]
 
 
 def test_ultimo_balanco(metricas):
@@ -78,9 +89,12 @@ def test_divergencias_registradas(metricas):
 # inteiro contra o JSON publicado mata os mutantes de cálculo.
 
 
-def test_calcular_metricas_reproduz_json_publicado(metricas):
+def test_calcular_metricas_reproduz_json_publicado():
+    # Chamada direta, sem fixture: o mutmut atribui cobertura por
+    # teste e o cálculo dentro da fixture não é atribuído a nenhum,
+    # deixando os mutantes de calcular_metricas sem teste.
     publicado = json.loads(PUBLICADO.read_text(encoding="utf-8"))
-    assert metricas == publicado
+    assert calcular_metricas() == publicado
 
 
 def test_int_fronteiras_exatas():

@@ -45,6 +45,16 @@ source_paths = ["src/chuvas_mg_dados/metrics.py"]
 # coleta quebra (run 50811040695, 21/12/2026).
 also_copy = ["src/chuvas_mg_dados/validate.py", "data"]
 pytest_add_cli_args_test_selection = ["tests/test_metrics.py"]
+# A fixture module-scope calcula as métricas uma vez; a duração
+# estimada por teste fica ~0 e o timeout padrão (~1s) mata todo
+# mutante antes do pytest+polars subir. Constante cobre a subida
+# real (~1,3s medido); break do gate (40) intacto.
+timeout_constant = 20.0
+# polars não é fork-safe: worker forkado do processo principal (que já
+# importou polars na coleta de stats) trava em futex no read_csv e
+# nunca acumula CPU para o timeout disparar (job cancelado aos 30min
+# no run 50825100856). Spawn = processo limpo por mutante.
+process_isolation = "spawn"
 
 
 [tool.mypy]
