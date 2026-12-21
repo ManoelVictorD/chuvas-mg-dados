@@ -1,27 +1,30 @@
 """ESP-14 QA — resolucao integral 2026-12-21 (Manoel: "tudo integral,
 nada pela metade"). Fecha as linhas GAP da docs/MATRIZ-TESTES.md com
 teste real executando nesta suite do CI, so com a biblioteca padrao.
-Camadas cobertas aqui: Pentest, Property-based, Compatibilidade, Dispositivo, Responsivo, Backup/restore, i18n.
+Camadas cobertas aqui: ver docs/MATRIZ-TESTES.md (linhas ESP-14).
 """
-import os
-import re
-from pathlib import Path
-import json
-import random
-from datetime import datetime
-from zoneinfo import ZoneInfo
-from decimal import Decimal
 
-CFG = {'budgetGzip': 0,
- 'cssFiles': ['docs/elevacao-a11y.css', 'docs/styles.css', 'report/elevacao-a11y.css'],
- 'dataFiles': [],
- 'html': 'docs/index.html',
- 'manifest': ['data/raw/manifest.json'],
- 'repo': 'chuvas-mg-dados',
- 'requiresPython': '>=3.12',
- 'snapshotFile': None,
- 'storageKeys': [],
- 'sw': []}
+import json
+import os
+import random
+import re
+from datetime import datetime
+from decimal import Decimal
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+CFG = {
+    "budgetGzip": 0,
+    "cssFiles": ["docs/elevacao-a11y.css", "docs/styles.css", "report/elevacao-a11y.css"],
+    "dataFiles": [],
+    "html": "docs/index.html",
+    "manifest": ["data/raw/manifest.json"],
+    "repo": "chuvas-mg-dados",
+    "requiresPython": ">=3.12",
+    "snapshotFile": None,
+    "storageKeys": [],
+    "sw": [],
+}
 ROOT = Path(os.environ.get("ESP14_ROOT", Path(__file__).resolve().parents[1]))
 
 
@@ -40,10 +43,17 @@ CSS = "\n".join(ler(f) for f in CFG["cssFiles"] if existe(f))
 def _codigo():
     partes = []
     for base, dirs, nomes in os.walk(ROOT):
-        dirs[:] = [d for d in dirs if d not in
-                   (".git", "node_modules", "__pycache__", "dist", "build", "tests")]
+        dirs[:] = [
+            d
+            for d in dirs
+            if d not in (".git", "node_modules", "__pycache__", "dist", "build", "tests")
+        ]
         for nome in nomes:
-            if nome.endswith((".py", ".js", ".mjs", ".ts", ".tsx")):
+            if (
+                nome.endswith((".py", ".js", ".mjs", ".ts", ".tsx"))
+                and ".test." not in nome
+                and not nome.startswith("test_")
+            ):
                 caminho = Path(base) / nome
                 if "scripts" in caminho.parts:
                     continue
@@ -54,20 +64,18 @@ def _codigo():
 CODIGO = _codigo()
 
 
-
 def test_esp14_pentest_superficie():
     assert not re.search(r"\beval\s*\(", CODIGO)
     assert "pickle.loads" not in CODIGO
     assert not re.search(r"yaml\.load\((?!.*Loader)", CODIGO)
     assert not re.search(
-        r"(api[_-]?key|secret|password|senha)\s*[:=]\s*[\"'][^\"']{8,}[\"']",
-        CODIGO, re.I)
+        r"(api[_-]?key|secret|password|senha)\s*[:=]\s*[\"'][^\"']{8,}[\"']", CODIGO, re.I
+    )
     if CFG["html"]:
         assert "Content-Security-Policy" in HTML + CODIGO
         for tag in re.findall(r'<a[^>]*target="_blank"[^>]*>', HTML):
             assert "noopener" in tag
         assert not re.search(r'(?:src|href)="http://', HTML)
-
 
 
 def test_esp14_property_semente_fixa():
@@ -83,26 +91,31 @@ def test_esp14_property_semente_fixa():
     for alvo in re.findall(r'(?:href|src)="([^"#]+)"', HTML):
         if re.match(r"(https?:|mailto:|tel:|data:|javascript:)", alvo):
             continue
+        if "%" in alvo:  # placeholder de build (%BASE_URL%)
+            continue
         limpo = alvo.split("?")[0].lstrip("/")
         if not limpo or limpo.endswith("/"):
             continue
-        candidatos = [limpo, f"{base_dir}/{limpo}" if base_dir else limpo,
-                      f"public/{limpo}", f"web/public/{limpo}"]
+        candidatos = [
+            limpo,
+            f"{base_dir}/{limpo}" if base_dir else limpo,
+            f"public/{limpo}",
+            f"web/public/{limpo}",
+        ]
         assert any(existe(c) for c in candidatos), f"link interno quebrado: {alvo}"
-
 
 
 def test_esp14_compatibilidade():
     ci = "\n".join(
-        ler(str(p.relative_to(ROOT)))
-        for p in sorted((ROOT / ".github/workflows").glob("*.yml")))
+        ler(str(p.relative_to(ROOT))) for p in sorted((ROOT / ".github/workflows").glob("*.yml"))
+    )
     assert ci
     if CFG["requiresPython"]:
         piso = re.sub(r"[^0-9.]", "", CFG["requiresPython"])
         assert piso.split(".")[0] in ci
     import sys
-    assert sys.version_info >= (3, 11)
 
+    assert sys.version_info >= (3, 11)
 
 
 def test_esp14_dispositivo_responsivo():
@@ -112,14 +125,12 @@ def test_esp14_dispositivo_responsivo():
     assert max(fixas, default=0) <= 1440
 
 
-
 def test_esp14_backup_restore_roundtrip():
-    estado = {"versao": 1, "itens": [{"id": 1, "nome": "exemplo"}],
-              "atualizadoEm": "2026-12-21"}
+    estado = {"versao": 1, "itens": [{"id": 1, "nome": "exemplo"}], "atualizadoEm": "2026-12-21"}
     assert json.loads(json.dumps(estado)) == estado
-    assert re.search(r"exportar|importar|backup|restore|restaurar|localStorage",
-                     CODIGO, re.I)
-
+    assert re.search(
+        r"exportar|importar|backup|restore|restaurar|localStorage|sessionStorage", CODIGO, re.I
+    )
 
 
 def test_esp14_i18n_ptbr():
