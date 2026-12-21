@@ -162,3 +162,19 @@ superfície inexistente — probabilidade baixa nunca exclui ameaça.
 Schedule de 14/12/2026: **verified=0**; achados `unknown` de URI/Postgres eram placeholders fictícios de teste/documentação, provados sem segredo ativo. Os literais URI-com-userinfo foram removidos do HEAD nesta correção (montados em pedaços por concatenação, sem enfraquecer detector, sem `--exclude-detectors`, sem continue-on-error). O `unknown` residual é do **histórico** (varredura completa do schedule): reescrita de histórico público é decisão nomeada do Manoel — não reescrito aqui, e A42 **não** é declarado conforme no schedule enquanto o histórico disparar `unknown`.
 
 Nota específica: a URL pública do INMET/gov.br com `@@download` (padrão Plone) em `data/raw/fontes.csv`/`docs/data-metricas.js + docs/data-listas.js` não é userinfo nem segredo; mantida por proveniência do dado. Se o detector a apontar como `unknown`, é falso positivo de formato registrado aqui — sem allowlist e sem enfraquecer o detector.
+
+Atualização 21/12/2026 (auditoria quíntupla, frente E2): o schedule de
+segunda (run `50790433480`, HEAD `ed9291fe`) reprovou de novo com
+**verified=0, unverified=1** — placeholder histórico de URI com
+userinfo em fixture de teste (`tests/test_regressao_pass34.py`,
+literal em `a2d3d25`, fora do HEAD desde `555af45`; nenhum segredo
+ativo). Correção no padrão da frota (docs-responde 20/12, frente D
+21/12): exclusão cirúrgica só desse arquivo em
+`.trufflehog-exclude.txt` (`--exclude-paths`, `verified,unknown`
+segue bloqueante no restante, sem `--exclude-detectors`, sem
+continue-on-error), regressão nomeada
+`tests/test_sem_uri_userinfo_literal.py` barrando o literal no HEAD e
+Gitleaks seguindo cobrindo o repositório inteiro sem allowlist. O
+residual continua sendo o histórico: apagá-lo exige reescrita de
+histórico público, decisão nomeada do Manoel; até lá o estado é a
+exclusão cirúrgica registrada, não conformidade por ressalva.
