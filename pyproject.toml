@@ -40,6 +40,10 @@ show_missing = true
 
 [tool.mutmut]
 source_paths = ["src/chuvas_mg_dados/metrics.py"]
+# metrics importa .validate (RAW) e lê data/raw via REPO_ROOT; sem
+# also_copy o mutmut roda em mutants/ sem validate nem dados e a
+# coleta quebra (run 50811040695, 21/12/2026).
+also_copy = ["src/chuvas_mg_dados/validate.py", "data"]
 pytest_add_cli_args_test_selection = ["tests/test_metrics.py"]
 
 
