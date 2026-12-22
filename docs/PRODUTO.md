@@ -1,4 +1,4 @@
-# Produto — Chuvas em MG 2026 — análise de dados
+# Produto - Chuvas em MG 2026 - análise de dados
 
 
 
@@ -73,7 +73,7 @@ funcional e disfuncional for aplicado a amostra real.
 | Acumulado comparado à normal climatológica | Desempenho | Dá a régua que transforma milímetro em significado |
 | Notebook reproduzível que regenera a análise do zero | Atrativa | Quem analisa dados confere a conta em vez de confiar |
 | Dois motores de análise conferindo o mesmo resultado | Atrativa | DuckDB e Polars concordando é prova barata contra erro de pipeline |
-| Gráfico de cada município isolado sem contexto estadual | Indiferente para a maioria | Recorte bonito que não muda a decisão de quem lê a temporada |
+| Gráfico de cada município isolado sem contexto estadual | Indiferente | Recorte bonito que não muda a decisão de quem lê a temporada |
 | Previsão de chuva ou de risco dentro do dashboard | Reversa | O projeto analisa o registrado; prever sem modelo oficial induz decisão de emergência errada |
 | Estimativa própria de dano ou custo por decreto | Reversa | Decreto mede dano registrado e decisão administrativa, não volume de chuva |
 
