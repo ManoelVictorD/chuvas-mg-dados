@@ -64,3 +64,20 @@ Vulnerabilidades em escopo: o código deste repositório (`src/`,
 escopo: o conteúdo dos dados das fontes oficiais (a correção é atualizar
 a fonte citada, não o dado) e serviços de terceiros (GitHub, INMET,
 CEMADEN, Defesa Civil).
+
+## Versões suportadas
+
+| Versão | Suporte de segurança |
+|---|---|
+| 1.0.x (atual: 1.0.0, tag v1.0.0) | Sim, correções de segurança |
+| anteriores a 1.0 | Não |
+
+## Release imutável
+
+- Tag publicada nunca é movida, reescrita ou reutilizada. Correção sai
+  sempre em versão nova, com incremento de patch no SemVer.
+- Artefato de release nunca é substituído: o workflow de release falha
+  se a release da tag já existir, sem sobrescrever arquivo publicado.
+- Cada release publica SBOM SPDX, arquivo `SHA256SUMS` com o checksum
+  SHA-256 dos artefatos e atestação de proveniência do build. Confira o
+  checksum antes de usar qualquer artefato baixado.

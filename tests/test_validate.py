@@ -12,7 +12,7 @@ def test_todos_arquivos_presentes():
 
 def test_balancos_mortes_monotonicas():
     df = carregar_csv("balancos.csv").sort("data_balanco")
-    mortes = df["mortes"].cast(int).to_list() if False else [int(v) for v in df["mortes"]]
+    mortes = [int(v) for v in df["mortes"]]
     assert mortes == sorted(mortes)
     assert mortes[-1] == 5
 

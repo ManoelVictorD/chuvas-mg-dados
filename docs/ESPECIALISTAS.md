@@ -65,3 +65,13 @@ Nenhum arquivo de código, UI ou dado foi alterado nesta passada.
 | AUD-07 Full-stack | PASSA | Fluxos exercitados pela suíte completa verde (90 passed) após a remoção do cache. |
 | AUD-08 Arsenal/referências | PASSA | Higiene de repositório aplicada: cache gerado nunca versionado (`.ruff_cache/`, `__pycache__/`, `.pytest_cache/`, `.mypy_cache/`, `.hypothesis/` no `.gitignore`). |
 | AUD-09 Cético independente | PASSA | Re-conferência por `git status`: exatamente 30 deleções `.ruff_cache/`, `.gitignore` e os dois docs de auditoria; nenhum arquivo inesperado. |
+
+## 2026-12-22 frente G (ESP-19 release/supply chain + ESP-17 higiene)
+
+- SECURITY.md: tabela de versões suportadas coerente com a versão real
+  (1.0.0, tag v1.0.0), canal de reporte e prazo de resposta conferidos, política
+  de release imutável registrada (tag nunca reescrita, correção em
+  versão nova, SBOM + SHA256SUMS + atestação de proveniência).
+- release.yml: removido o fallback com sobrescrita de artefato
+  publicado; release existente faz o workflow falhar.
+- ESP-17: gate Vulture 2.14 no CI (workflow lint-python, vulture src tests --min-confidence 80, junto do ruff que ja cobre F401 e F841); baseline 2026-12-22 achou 2 mortos com 100% de confianca (args nao usado no handler de teste e ramo ternario impossivel em test_validate), corrigidos; o limiar de 80% e a excecao nomeada para achados de 60%, que neste repo sao funcoes publicas do pacote de dados chamadas por scripts e notebooks, nao codigo morto.

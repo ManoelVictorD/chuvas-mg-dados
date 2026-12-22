@@ -240,7 +240,7 @@ def _endpoints_do_codigo():
 class _Manipulador(BaseHTTPRequestHandler):
     cortes = 0
 
-    def log_message(self, *args):
+    def log_message(self, *_args):
         pass
 
     def do_GET(self):

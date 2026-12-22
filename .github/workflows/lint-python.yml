@@ -18,3 +18,7 @@ jobs:
       - run: pip install ruff==0.17.8
       - run: ruff check .
       - run: ruff format --check .
+      - name: Código morto (Vulture, ESP-17)
+        run: |
+          pip install vulture==2.14
+          vulture src tests --min-confidence 80
