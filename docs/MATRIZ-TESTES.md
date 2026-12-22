@@ -14,7 +14,7 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Sistema | evidência | fluxo completo exercitado pela suíte + demo publicada |
 | E2E/UI | evidência | navegador real no CI (console silencioso A39/E2E) |
 | Acessibilidade | evidência | axe-core 4.14.1 + jsdom 27.4.0 no job `axe-elevacao` do CI (`node scripts/axe-check.mjs`, 0 critical/serious) + a11y estática em tests/test_elevacao.py |
-| Visual/regressão | evidência | snapshot estrutural versionado (tests/snapshot_estrutura.json) conferido em tests/test_elevacao.py; screenshot de navegador segue GAP registrado abaixo |
+| Visual/regressão | evidência | step Regressão visual 3 viewports + estados (A85/A94/A95) no job console-check de .github/workflows/ci.yml (check Console silencioso (A39) success no HEAD conferido em 2026-12-22) roda scripts/visual_regression.py, que compara o screenshot por blocos de pixels de 16px com tests/visual-baselines/desktop.png, tablet.png e mobile.png, teto de divergência de 3% no script; snapshot estrutural versionado segue como complemento |
 | Performance | evidência | orçamento de bytes do dashboard (≤23443) em tests/test_elevacao.py (ratchet +15% sobre o medido) |
 | Carga | N/A | sem servidor sob carga de terceiros (estático/local) |
 | Estresse | N/A | sem servidor sob carga de terceiros (estático/local) |
@@ -61,8 +61,7 @@ Correção A65 (auditoria quíntupla 15/12/2026): rebaixadas de evidência/N/A p
   conferida em tests/test_elevacao.py — CI falha quando vence.
 - innerHTML: ocorrências confirmadas com `esc()` em todo dado interpolado;
   prova executável de payload no job axe; guarda estática na suíte.
-- Restante honesto: screenshot visual de navegador, pentest, dispositivo,
-  responsivo, i18n e demais GAPs da tabela seguem abertos com dono/prazo.
+- Restante honesto atualizado em 2026-12-22 (frente C1 visual): o texto anterior contradizia a tabela. Screenshot de navegador tem gate pixel real citado na linha Visual/regressão. Pentest, dispositivo, responsivo e i18n constam como evidência nas linhas próprias, sem GAP aberto nesta matriz.
 
 Correção auditoria quíntupla 17/12/2026 (frente D): monolito dividido —
 `docs/data.js` (915 linhas) virou `docs/data-metricas.js` (429) +
