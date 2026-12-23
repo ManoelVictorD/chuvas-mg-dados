@@ -75,3 +75,7 @@ Nenhum arquivo de código, UI ou dado foi alterado nesta passada.
 - release.yml: removido o fallback com sobrescrita de artefato
   publicado; release existente faz o workflow falhar.
 - ESP-17: gate Vulture 2.14 no CI (workflow lint-python, vulture src tests --min-confidence 80, junto do ruff que ja cobre F401 e F841); baseline 2026-12-22 achou 2 mortos com 100% de confianca (args nao usado no handler de teste e ramo ternario impossivel em test_validate), corrigidos; o limiar de 80% e a excecao nomeada para achados de 60%, que neste repo sao funcoes publicas do pacote de dados chamadas por scripts e notebooks, nao codigo morto.
+
+## Veredito ESP-20 em 2026-12-23 (frente RUNBOOK-B)
+
+ESP-20 PASSA em 2026-12-23: runbook generico substituido por roteiro especifico do chuvas-mg-dados, com sintomas de divergencia DuckDB e Polars e painel velho, comandos reais build_dataset.py, analyze.py, render_report.py e render_dashboard.py na ordem, rollback de dado e painel juntos e limiar de 1% do docs/SLO.md. Evidencia: docs/RUNBOOK.md neste commit e CI do HEAD.
