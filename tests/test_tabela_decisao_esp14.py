@@ -11,12 +11,18 @@ from chuvas_mg_dados.validate import validar_balancos
 
 
 def balancos(linhas):
-    return pl.DataFrame({
-        "data_balanco": [linha[0] for linha in linhas],
-        "municipios_emergencia": [linha[1] for linha in linhas],
-        "mortes": [linha[2] for linha in linhas],
-    }, schema={"data_balanco": pl.String,
-               "municipios_emergencia": pl.String, "mortes": pl.String})
+    return pl.DataFrame(
+        {
+            "data_balanco": [linha[0] for linha in linhas],
+            "municipios_emergencia": [linha[1] for linha in linhas],
+            "mortes": [linha[2] for linha in linhas],
+        },
+        schema={
+            "data_balanco": pl.String,
+            "municipios_emergencia": pl.String,
+            "mortes": pl.String,
+        },
+    )
 
 
 def test_coluna_1_serie_valida_sem_erro():
@@ -53,8 +59,7 @@ def test_coluna_6_mortes_acumuladas_diminuindo():
 
 def test_coluna_7_municipios_em_emergencia_diminuindo():
     df = balancos([("2026-12-20", "12", "2"), ("2026-12-21", "10", "2")])
-    assert any("municípios em emergência" in erro
-               for erro in validar_balancos(df))
+    assert any("municípios em emergência" in erro for erro in validar_balancos(df))
 
 
 def test_coluna_8_fora_de_ordem_conferido_pela_data():
