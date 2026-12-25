@@ -1,8 +1,8 @@
 item,alegacao,status,fonte_consultada
-afetados_2026-12-01,"Balanço de 01/12/2026 aponta cerca de 11 mil afetados, contra 289 mil em 18/11 e cerca de 500 mil em 07/12 — queda incompatível com série acumulada; provável mudança de critério ou erro de transcrição nas fontes secundárias",A VERIFICAR,ENM Agora 02/12/2026; Terra Negra 05/12/2026; NC News 18/11/2026
+afetados_2026-12-01,"Balanço de 01/12/2026 aponta cerca de 11 mil afetados, contra 289 mil em 18/11 e cerca de 500 mil em 07/12, queda incompatível com série acumulada; provável mudança de critério ou erro de transcrição nas fontes secundárias",A VERIFICAR,ENM Agora 02/12/2026; Terra Negra 05/12/2026; NC News 18/11/2026
 municipios_2026-12-01,"56 municípios em emergência em 01/12 (lista nominal com 56 nomes) contra 52 citados pela CNN Brasil no mesmo balanço",DIVERGENCIA,ENM Agora 02/12/2026; CNN Brasil via Terra Negra 05/12/2026
-desabrigados_2026-12-10_11,"267 desabrigados no balanço de 10/12 e 263 no de 11/12 — redução sem explicação nas fontes",DIVERGENCIA,Rede 98 10/12/2026; Metrópoles 11/12/2026
-desalojados_2026-12-07,"3 mil desalojados em 07/12 e 2,8 mil em 08/12 — valores aproximados de balanços consecutivos",DIVERGENCIA,Oeste in Foco 07/12/2026; 5News 08/12/2026
+desabrigados_2026-12-10_11,"267 desabrigados no balanço de 10/12 e 263 no de 11/12, redução sem explicação nas fontes",DIVERGENCIA,Rede 98 10/12/2026; Metrópoles 11/12/2026
+desalojados_2026-12-07,"3 mil desalojados em 07/12 e 2,8 mil em 08/12, valores aproximados de balanços consecutivos",DIVERGENCIA,Oeste in Foco 07/12/2026; 5News 08/12/2026
 data_morte_lagoa_dos_patos,"Morte em Lagoa dos Patos datada de 19/11 em uma fonte e 20/11 em outra; adotado 20/11 (Defesa Civil via Rede 98 e 5News)",DIVERGENCIA,Rede Minas 10/12/2026; Rede 98 09/12/2026
 normal_fevereiro_juiz_de_fora,"Normal climatológica de fevereiro em Juiz de Fora citada como 184,8 mm e como 170 mm; adotado 184,8 mm",DIVERGENCIA,EmpoderaClima; Wikipédia EN
 alvinopolis_ou_alpinopolis,"Lista de 18/11 traz Alvinópolis em uma fonte e Alpinópolis em outra; adotado Alvinópolis (também consta na lista de 01/12)",DIVERGENCIA,Guia Bambuí 18/11/2026; MetroA 18/11/2026

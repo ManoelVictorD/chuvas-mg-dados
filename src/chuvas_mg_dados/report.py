@@ -83,7 +83,7 @@ def gerar_relatorio(metricas: dict | None = None) -> str:
     serie = metricas["serie_balancos"]
     lista = _lista_municipios(metricas)
     topo_regiao = (
-        lista["por_regiao"][0] if lista["por_regiao"] else {"regiao": "—", "municipios": 0}
+        lista["por_regiao"][0] if lista["por_regiao"] else {"regiao": "-", "municipios": 0}
     )
     dias_serie = (
         date.fromisoformat(ultimo["data_balanco"]) - date.fromisoformat(primeiro["data_balanco"])
@@ -142,8 +142,8 @@ def gerar_relatorio(metricas: dict | None = None) -> str:
         f"<tr><td>{esc(c['local'])}</td><td>{esc(c['estacao'])}</td><td>{esc(c['periodo'])}</td>"
         f"<td>{c['acumulado_mm']:.1f}".replace(".", ",")
         + " mm</td>"
-        f"<td>{('—' if c['normal_mm'] is None else format(c['normal_mm'], '.1f').replace('.', ',') + ' mm')}</td>"
-        f"<td>{('—' if c['pct_da_normal'] is None else format(c['pct_da_normal'], '.1f').replace('.', ',') + '%')}</td></tr>"
+        f"<td>{('-' if c['normal_mm'] is None else format(c['normal_mm'], '.1f').replace('.', ',') + ' mm')}</td>"
+        f"<td>{('-' if c['pct_da_normal'] is None else format(c['pct_da_normal'], '.1f').replace('.', ',') + '%')}</td></tr>"
         for c in metricas["chuvas_mensais"]
     )
     linhas_diverg = "".join(
@@ -158,8 +158,8 @@ def gerar_relatorio(metricas: dict | None = None) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<meta name="description" content="Relatório: período chuvoso em Minas Gerais em 2026 — balanços da Defesa Civil, acumulados INMET e divergências documentadas.">
-<title>Chuvas em MG 2026 — relatório</title>
+<meta name="description" content="Relatório: período chuvoso em Minas Gerais em 2026, balanços da Defesa Civil, acumulados INMET e divergências documentadas.">
+<title>Chuvas em MG 2026: relatório</title>
 <link rel="icon" href="data:,">
 <style>{CSS}</style>
 </head>
@@ -167,7 +167,7 @@ def gerar_relatorio(metricas: dict | None = None) -> str:
 <header><div class="wrap">
 <p class="kicker">Relatório · Análise de dados · Minas Gerais</p>
 <h1>O período chuvoso de 2026 em Minas Gerais, em números com fonte</h1>
-<p class="sub">Temporada 2026/2027 desde 1º de outubro de 2026, pelos balanços da Defesa Civil de Minas Gerais, com acumulados do INMET e das prefeituras — e as divergências entre fontes documentadas, não escondidas.</p>
+<p class="sub">Temporada 2026/2027 desde 1º de outubro de 2026, pelos balanços da Defesa Civil de Minas Gerais, com acumulados do INMET e das prefeituras, e as divergências entre fontes documentadas, não escondidas.</p>
 </div></header>
 <main class="wrap">
 <div class="kpis">
@@ -180,22 +180,22 @@ def gerar_relatorio(metricas: dict | None = None) -> str:
 
 <section>
 <h2>A temporada acelera antes do auge do verão</h2>
-<p>Em {_data_br(primeiro["data_balanco"])}, {_fmt(primeiro["municipios_emergencia"])} municípios haviam decretado situação de emergência. {dias_serie} dias depois, o balanço de {_data_br(ultimo["data_balanco"])} registra {_fmt(ultimo["municipios_emergencia"])} decretos, {_fmt(ultimo["eventos_adversos"])} eventos adversos em {_fmt(ultimo["municipios_com_eventos"])} municípios e {_fmt(ultimo["mortes"])} mortes — antes dos meses tradicionalmente mais chuvosos (dezembro a fevereiro). (Contexto de análise registrado em {esc(metricas["gerado_em"])}: influência de El Niño com pico previsto entre novembro de 2026 e janeiro de 2027.)</p>
+<p>Em {_data_br(primeiro["data_balanco"])}, {_fmt(primeiro["municipios_emergencia"])} municípios haviam decretado situação de emergência. {dias_serie} dias depois, o balanço de {_data_br(ultimo["data_balanco"])} registra {_fmt(ultimo["municipios_emergencia"])} decretos, {_fmt(ultimo["eventos_adversos"])} eventos adversos em {_fmt(ultimo["municipios_com_eventos"])} municípios e {_fmt(ultimo["mortes"])} mortes, antes dos meses tradicionalmente mais chuvosos (dezembro a fevereiro). (Contexto de análise registrado em {esc(metricas["gerado_em"])}: influência de El Niño com pico previsto entre novembro de 2026 e janeiro de 2027.)</p>
 <div class="grafico">{grafico_emerg}</div>
 <table><thead><tr><th>Balanço</th><th>Municípios em emergência</th><th>Eventos adversos</th><th>Mortes</th><th>Desalojados</th><th>Desabrigados</th><th>Afetados</th></tr></thead>
 <tbody>{linhas_balancos}</tbody></table>
-<p class="nota">Valores aproximados transcritos como publicados pela Defesa Civil MG (ex.: “2,8 mil desalojados”). “Não publicado” significa que o balanço daquela data não trouxe o campo — nunca zero inventado. O total de afetados de 01/12 diverge da série (ver seção de divergências).</p>
+<p class="nota">Valores aproximados transcritos como publicados pela Defesa Civil MG (ex.: “2,8 mil desalojados”). “Não publicado” significa que o balanço daquela data não trouxe o campo, nunca zero inventado. O total de afetados de 01/12 diverge da série (ver seção de divergências).</p>
 </section>
 
 <section>
 <h2>Onde a emergência se concentra ({_data_br(lista["data_balanco"])})</h2>
-<p>Dos {_fmt(lista["total"])} municípios em emergência no balanço de {_data_br(lista["data_balanco"])}, a região {esc(topo_regiao["regiao"])} responde por {_fmt(topo_regiao["municipios"])} — a mesma região do desastre de fevereiro de 2026.</p>
+<p>Dos {_fmt(lista["total"])} municípios em emergência no balanço de {_data_br(lista["data_balanco"])}, a região {esc(topo_regiao["regiao"])} responde por {_fmt(topo_regiao["municipios"])}, a mesma região do desastre de fevereiro de 2026.</p>
 <div class="grafico">{grafico_regiao}</div>
 </section>
 
 <section>
 <h2>Chuva muito acima da normal</h2>
-<p>Em Juiz de Fora, a estação {esc(jf_nov["estacao"]) if jf_nov else "—"} acumulou {_mm(jf_nov["acumulado_mm"]) if jf_nov else "—"} em novembro de 2026 ({esc(jf_nov["observacao"]) if jf_nov else ""}), contra a normal de {_mm(jf_nov["normal_mm"]) if jf_nov and jf_nov["normal_mm"] else "—"}. Em Contagem, o acumulado de {_mm(contagem["acumulado_mm"]) if contagem else "—"} ({esc(contagem["periodo"]) if contagem else ""}) já passava do dobro da média do mês. Os demais acumulados, com estação e recorte exatos, estão na tabela.</p>
+<p>Em Juiz de Fora, a estação {esc(jf_nov["estacao"]) if jf_nov else "-"} acumulou {_mm(jf_nov["acumulado_mm"]) if jf_nov else "-"} em novembro de 2026 ({esc(jf_nov["observacao"]) if jf_nov else ""}), contra a normal de {_mm(jf_nov["normal_mm"]) if jf_nov and jf_nov["normal_mm"] else "-"}. Em Contagem, o acumulado de {_mm(contagem["acumulado_mm"]) if contagem else "-"} ({esc(contagem["periodo"]) if contagem else ""}) já passava do dobro da média do mês. Os demais acumulados, com estação e recorte exatos, estão na tabela.</p>
 <table><thead><tr><th>Local</th><th>Estação</th><th>Período</th><th>Acumulado</th><th>Normal</th><th>% da normal</th></tr></thead>
 <tbody>{linhas_chuvas}</tbody></table>
 <p class="nota">Acumulado local não é média estadual: a chuva varia entre municípios e entre bairros. Cada linha cita a estação e o recorte exatos da fonte.</p>
@@ -204,12 +204,12 @@ def gerar_relatorio(metricas: dict | None = None) -> str:
 <section>
 <h2>Comparativo com os anos anteriores</h2>
 <div class="grafico">{grafico_comp}</div>
-<p>Municípios em emergência no comparativo: {esc(comp_txt)}. Atenção ao recorte: as datas de referência não são idênticas entre os anos — a comparação indica aceleração, não é uma série de períodos idênticos. Decreto de emergência mede dano registrado e decisão administrativa, não volume de chuva.</p>
+<p>Municípios em emergência no comparativo: {esc(comp_txt)}. Atenção ao recorte: as datas de referência não são idênticas entre os anos, a comparação indica aceleração, não é uma série de períodos idênticos. Decreto de emergência mede dano registrado e decisão administrativa, não volume de chuva.</p>
 </section>
 
 <section>
 <h2>O contexto: fevereiro de 2026</h2>
-<p>A temporada anterior (2025/2026) foi a mais letal em Minas Gerais desde 2006: {_fmt(anterior["mortes_temporada_2025_2026_mg"])} mortes, puxadas pelo desastre da Zona da Mata — {_fmt(anterior["mortes_zona_da_mata_fev_2026"])} mortes ({esc(detalhe_zona_mata)}), mais de {_fmt(anterior["desalojados_zona_da_mata"])} desalojados e o fevereiro mais chuvoso da história de Juiz de Fora ({_mm(jf_fev["acumulado_mm"]) if jf_fev else "—"} na estação {esc(jf_fev["estacao"]) if jf_fev else "—"}). É contra esse pano de fundo que a temporada 2026/2027 começou.</p>
+<p>A temporada anterior (2025/2026) foi a mais letal em Minas Gerais desde 2006: {_fmt(anterior["mortes_temporada_2025_2026_mg"])} mortes, puxadas pelo desastre da Zona da Mata, {_fmt(anterior["mortes_zona_da_mata_fev_2026"])} mortes ({esc(detalhe_zona_mata)}), mais de {_fmt(anterior["desalojados_zona_da_mata"])} desalojados e o fevereiro mais chuvoso da história de Juiz de Fora ({_mm(jf_fev["acumulado_mm"]) if jf_fev else "-"} na estação {esc(jf_fev["estacao"]) if jf_fev else "-"}). É contra esse pano de fundo que a temporada 2026/2027 começou.</p>
 </section>
 
 <section>
@@ -217,12 +217,12 @@ def gerar_relatorio(metricas: dict | None = None) -> str:
 <p>Este projeto não escolhe o número mais bonito. Divergência entre fontes fica registrada e fora da vitrine como fato:</p>
 <table><thead><tr><th>Item</th><th>Status</th><th>O que diverge</th></tr></thead>
 <tbody>{linhas_diverg}</tbody></table>
-<div class="aviso"><strong>Como ler:</strong> número com fonte citada e sem divergência é fato do dataset; item desta tabela é pendência de verificação — não use como fato.</div>
+<div class="aviso"><strong>Como ler:</strong> número com fonte citada e sem divergência é fato do dataset; item desta tabela é pendência de verificação, não use como fato.</div>
 </section>
 
 <section>
 <h2>Metodologia em uma página</h2>
-<p>Transcrição fiel dos balanços e boletins públicos para CSVs versionados (camada Bronze), validação de contrato com falha fechada, DuckDB + Polars calculando as mesmas agregações por dois motores e comparando o resultado, notebook reproduzível e este relatório gerado das métricas — nenhum número digitado à mão. Fontes completas em <code>data/raw/fontes.csv</code>, com URL e data de acesso.</p>
+<p>Transcrição fiel dos balanços e boletins públicos para CSVs versionados (camada Bronze), validação de contrato com falha fechada, DuckDB + Polars calculando as mesmas agregações por dois motores e comparando o resultado, notebook reproduzível e este relatório gerado das métricas, nenhum número digitado à mão. Fontes completas em <code>data/raw/fontes.csv</code>, com URL e data de acesso.</p>
 </section>
 </main>
 <footer><div class="wrap">chuvas-mg-dados v{esc(metricas["versao"])} · gerado em {esc(metricas["gerado_em"])} · dados públicos (Defesa Civil MG, INMET, CEMADEN, prefeituras) · código e dados no GitHub: ManoelVictorD/chuvas-mg-dados · licença MIT</div></footer>
