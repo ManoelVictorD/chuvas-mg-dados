@@ -26,7 +26,7 @@ def _csv(nome: str) -> list[dict]:
 def main() -> int:
     erros = validar_tudo()
     if erros:
-        print("validação falhou — dados NÃO gerados:")
+        print("validação falhou, dados NÃO gerados:")
         for erro in erros:
             print("-", erro)
         return 1
@@ -46,7 +46,7 @@ def main() -> int:
         texto = json.dumps(obj, ensure_ascii=False, indent=1, allow_nan=False)
         return texto.replace("</", "<\\/").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
 
-    cabecalho = "// Gerado por scripts/render_dashboard.py — não editar à mão.\n"
+    cabecalho = "// Gerado por scripts/render_dashboard.py, não editar à mão.\n"
     destino_metricas = ROOT / "docs" / "data-metricas.js"
     destino_metricas.write_text(
         cabecalho + "window.DADOS = " + _dump({"metricas": dados["metricas"]}) + ";\n",

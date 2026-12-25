@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="description" content="Dashboard interativo: período chuvoso em Minas Gerais em 2026 — balanços da Defesa Civil MG, acumulados INMET, alertas CEMADEN e divergências documentadas.">
-<title>Chuvas em MG 2026 — dashboard</title>
+<meta name="description" content="Dashboard interativo: período chuvoso em Minas Gerais em 2026: balanços da Defesa Civil MG, acumulados INMET, alertas CEMADEN e divergências documentadas.">
+<title>Chuvas em MG 2026: dashboard</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
-<meta property="og:title" content="Chuvas em MG 2026 — análise de dados">
-<meta property="og:description" content="Chuvas em MG 2026 — análise de dados">
+<meta property="og:title" content="Chuvas em MG 2026: análise de dados">
+<meta property="og:description" content="Chuvas em MG 2026: análise de dados">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="elevacao-a11y.css">
@@ -20,19 +20,19 @@
   <div class="wrap">
     <p class="kicker">Dashboard · Análise de dados · Minas Gerais</p>
     <h1>Chuvas em <span>MG 2026</span></h1>
-    <p class="sub">A temporada chuvosa 2026/2027 desde 1º de outubro de 2026, pelos balanços da Defesa Civil de Minas Gerais — com acumulados do INMET, alertas do CEMADEN e as divergências entre fontes à mostra.</p>
+    <p class="sub">A temporada chuvosa 2026/2027 desde 1º de outubro de 2026, pelos balanços da Defesa Civil de Minas Gerais, com acumulados do INMET, alertas do CEMADEN e as divergências entre fontes à mostra.</p>
     <p class="meta"><span id="versao">dataset v1.0.0</span> · <span id="gerado">gerado em 2026-12-12</span> · <a href="https://github.com/ManoelVictorD/chuvas-mg-dados">código e dados no GitHub</a></p>
   </div>
 </header>
 <main id="conteudo" class="wrap">
   <p id="carregando" class="carregando" role="status" aria-busy="true">Carregando os dados do dashboard…</p>
   <section class="kpis" aria-label="Indicadores principais">
-    <div class="kpi"><div class="n" id="kpi-emergencia">—</div><div class="l">municípios em emergência (último balanço)</div></div>
-    <div class="kpi"><div class="n" id="kpi-mortes">—</div><div class="l">mortes na temporada</div></div>
-    <div class="kpi verde"><div class="n" id="kpi-afetados">—</div><div class="l">pessoas afetadas (aproximado)</div></div>
-    <div class="kpi verde"><div class="n" id="kpi-desalojados">—</div><div class="l">desalojados</div></div>
-    <div class="kpi"><div class="n" id="kpi-crescimento">—</div><div class="l">crescimento dos decretos desde 03/11</div></div>
-    <div class="kpi verde"><div class="n" id="kpi-recorde">—</div><div class="l">novembro em Juiz de Fora vs normal</div></div>
+    <div class="kpi"><div class="n" id="kpi-emergencia">-</div><div class="l">municípios em emergência (último balanço)</div></div>
+    <div class="kpi"><div class="n" id="kpi-mortes">-</div><div class="l">mortes na temporada</div></div>
+    <div class="kpi verde"><div class="n" id="kpi-afetados">-</div><div class="l">pessoas afetadas (aproximado)</div></div>
+    <div class="kpi verde"><div class="n" id="kpi-desalojados">-</div><div class="l">desalojados</div></div>
+    <div class="kpi"><div class="n" id="kpi-crescimento">-</div><div class="l">crescimento dos decretos desde 03/11</div></div>
+    <div class="kpi verde"><div class="n" id="kpi-recorde">-</div><div class="l">novembro em Juiz de Fora vs normal</div></div>
   </section>
 
   <nav class="tabs" aria-label="Seções do dashboard">
@@ -60,13 +60,13 @@
     <table id="tabela-balancos"><thead><tr><th>Balanço</th><th>Emergência</th><th>Eventos</th><th>Mortes</th><th>Desalojados</th><th>Desabrigados</th><th>Afetados</th></tr></thead><tbody></tbody></table>
     <div class="aviso">
       <h3>Leitura</h3>
-      <p>Os decretos mais que quadruplicaram em cinco semanas, antes do auge do verão. Decreto mede dano registrado e decisão administrativa — não é pluviômetro. Quem lê só o decreto subestima onde choveu sem decretar.</p>
+      <p>Os decretos mais que quadruplicaram em cinco semanas, antes do auge do verão. Decreto mede dano registrado e decisão administrativa, não é pluviômetro. Quem lê só o decreto subestima onde choveu sem decretar.</p>
     </div>
   </section>
 
   <section id="aba-regioes" class="aba">
     <h2>Onde a emergência se concentra</h2>
-    <p>Os 28 municípios do balanço de 18/11/2026, por região. A Zona da Mata lidera — a mesma região do desastre de fevereiro de 2026 (73 mortes).</p>
+    <p>Os 28 municípios do balanço de 18/11/2026, por região. A Zona da Mata lidera, a mesma região do desastre de fevereiro de 2026 (73 mortes).</p>
     <div id="grafico-regioes" class="grafico"></div>
     <div class="controles">
       <label for="filtro-regiao">Filtrar municípios por região:</label>
@@ -84,7 +84,7 @@
       <select id="ordenar-chuva">
         <option value="pct">% da normal (maior primeiro)</option>
         <option value="mm">acumulado em mm (maior primeiro)</option>
-        <option value="local">local (A–Z)</option>
+        <option value="local">local (A a Z)</option>
       </select>
     </div>
     <div id="grafico-chuva" class="grafico"></div>
@@ -101,16 +101,16 @@
 
   <section id="aba-divergencias" class="aba">
     <h2>Divergências e o que não foi verificado</h2>
-    <p>Este projeto não escolhe o número mais bonito. Item desta tabela é pendência — não use como fato.</p>
+    <p>Este projeto não escolhe o número mais bonito. Item desta tabela é pendência, não use como fato.</p>
     <table id="tabela-divergencias"><thead><tr><th>Item</th><th>Status</th><th>O que diverge</th></tr></thead><tbody></tbody></table>
   </section>
 
   <section class="links">
     <h2>Continue</h2>
     <ul>
-      <li><a href="metodologia.html">Metodologia</a> — como o dataset é construído e validado</li>
-      <li><a href="fontes.html">Fontes</a> — registro completo com URL e data de acesso</li>
-      <li><a href="https://github.com/ManoelVictorD/chuvas-mg-dados">Repositório</a> — dados, notebook reproduzível e relatório</li>
+      <li><a href="metodologia.html">Metodologia</a>, como o dataset é construído e validado</li>
+      <li><a href="fontes.html">Fontes</a>, registro completo com URL e data de acesso</li>
+      <li><a href="https://github.com/ManoelVictorD/chuvas-mg-dados">Repositório</a>, dados, notebook reproduzível e relatório</li>
     </ul>
   </section>
 </main>

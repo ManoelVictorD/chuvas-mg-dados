@@ -376,7 +376,7 @@ window.DADOS = {
   "divergencias": [
    {
     "item": "afetados_2026-12-01",
-    "alegacao": "Balanço de 01/12/2026 aponta cerca de 11 mil afetados, contra 289 mil em 18/11 e cerca de 500 mil em 07/12 — queda incompatível com série acumulada; provável mudança de critério ou erro de transcrição nas fontes secundárias",
+    "alegacao": "Balanço de 01/12/2026 aponta cerca de 11 mil afetados, contra 289 mil em 18/11 e cerca de 500 mil em 07/12, queda incompatível com série acumulada; provável mudança de critério ou erro de transcrição nas fontes secundárias",
     "status": "A VERIFICAR"
    },
    {
@@ -386,12 +386,12 @@ window.DADOS = {
    },
    {
     "item": "desabrigados_2026-12-10_11",
-    "alegacao": "267 desabrigados no balanço de 10/12 e 263 no de 11/12 — redução sem explicação nas fontes",
+    "alegacao": "267 desabrigados no balanço de 10/12 e 263 no de 11/12, redução sem explicação nas fontes",
     "status": "DIVERGENCIA"
    },
    {
     "item": "desalojados_2026-12-07",
-    "alegacao": "3 mil desalojados em 07/12 e 2,8 mil em 08/12 — valores aproximados de balanços consecutivos",
+    "alegacao": "3 mil desalojados em 07/12 e 2,8 mil em 08/12, valores aproximados de balanços consecutivos",
     "status": "DIVERGENCIA"
    },
    {

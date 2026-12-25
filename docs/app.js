@@ -24,7 +24,7 @@ function fmt(valor) {
   return Number(valor).toLocaleString("pt-BR");
 }
 function fmtMm(valor) {
-  if (valor == null || valor === "") return "—";
+  if (valor == null || valor === "") return "-";
   return Number(valor).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " mm";
 }
 function dataBr(iso) {
@@ -57,7 +57,7 @@ el("kpi-crescimento").textContent = "+" + String(M.crescimento_emergencia_pct).r
 var jfNov = M.chuvas_mensais.filter(function (c) {
   return c.local === "Juiz de Fora" && c.periodo === "2026-11";
 })[0];
-el("kpi-recorde").textContent = jfNov ? String(jfNov.pct_da_normal).replace(".", ",") + "%" : "—";
+el("kpi-recorde").textContent = jfNov ? String(jfNov.pct_da_normal).replace(".", ",") + "%" : "-";
 
 /* Abas */
 var tabs = document.querySelectorAll(".tab");
@@ -194,7 +194,7 @@ function desenharChuva() {
   el("tabela-chuva").querySelector("tbody").innerHTML = lista.map(function (c) {
     return "<tr><td>" + esc(c.local) + "</td><td>" + esc(c.estacao) + "</td><td>" + esc(c.periodo) +
       "</td><td>" + esc(fmtMm(c.acumulado_mm)) + "</td><td>" + esc(fmtMm(c.normal_mm)) +
-      "</td><td>" + esc(c.pct_da_normal == null ? "—" : String(c.pct_da_normal).replace(".", ",") + "%") + "</td></tr>";
+      "</td><td>" + esc(c.pct_da_normal == null ? "-" : String(c.pct_da_normal).replace(".", ",") + "%") + "</td></tr>";
   }).join("");
 }
 el("ordenar-chuva").addEventListener("change", desenharChuva);
