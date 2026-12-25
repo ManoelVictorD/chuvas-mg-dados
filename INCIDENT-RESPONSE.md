@@ -44,25 +44,37 @@
 
 ## Comando de incidente (ESP-10, 2026-12-25)
 
-Referência: Google SRE Workbook, capítulo de gestão de incidentes.
-Vale para o incidente típico deste produto: número errado publicado no dashboard, fonte oficial corrigindo balanço já publicado, divergência tratada como fato ou site adulterado.
+O produto é número público com fonte: balanços da Defesa Civil de
+Minas Gerais e acumulados do INMET viram dashboard e análise da
+temporada chuvosa. Incidente aqui é publicar acumulado, óbito,
+desalojado ou município errado, porque imprensa e morador podem
+repetir o número como fato.
 
-| Papel | Quem assume | Responsabilidade neste produto |
-|---|---|---|
-| Comandante do incidente | Manoel Victor Duarte, mantenedor | Abre o incidente, classifica a gravidade, decide conter, corrigir ou tirar do ar e declara o encerramento |
-| Operações | Manoel Victor Duarte, em turno separado do comando | Executa a contenção e a correção, roda os testes e confere o resultado ao vivo |
-| Comunicação | Manoel Victor Duarte, em turno separado da operação | Avisa quem usa pelo canal do SECURITY.md e pelo registro público do repositório, dizendo o que houve, o que já foi feito e o que a pessoa deve fazer |
+Detecção: workflow de uptime do Pages, conferência de frescor dos
+dados, relato pelo canal do `SECURITY.md` e divergência apontada
+por quem lê o relatório em `report/`. O sinal que declara é a
+diferença confirmada entre o valor no dashboard e o balanço
+oficial da mesma data, ou dado velho apresentado como atual sem
+data visível. Um número errado de impacto humano já abre o
+comando, sem esperar a próxima coleta.
 
-Como é uma pessoa só, os três papéis nunca são exercidos ao mesmo
-tempo: primeiro o comando decide e registra, depois a operação
-executa, depois a comunicação avisa. Se outra pessoa entrar no
-projeto, cada papel passa a ter nome próprio nesta tabela antes de
-qualquer incidente.
+Responsabilidades, em turnos separados de Manoel Victor Duarte:
 
-Documento vivo do estado: enquanto o incidente estiver aberto, o
-comandante mantém uma única nota datada no repositório, com hora de
-abertura, fato confirmado na fonte, gravidade, decisão tomada,
-próxima ação e hora da próxima atualização. Alerta de ferramenta não
-abre incidente sozinho: o fato é confirmado na fonte antes de
-qualquer comunicação. O encerramento exige correção publicada,
-conferência ao vivo e registro de causa e prevenção nova, se houver.
+- Comandante do incidente: decide entre corrigir no ar com nota
+  de errata ou retirar o dashboard até a conferência fechar.
+- Operações: corrige a coleta e a validação em
+  `src/chuvas_mg_dados/validate.py`, roda `validar_balancos` e a
+  suíte, regenera o dashboard e republica no Pages.
+- Comunicação: publica errata visível dizendo o valor errado, o
+  valor oficial, a fonte e o período afetado, para quem já citou
+  poder corrigir também.
+
+Não há dado pessoal para conter: é dado público agregado. A
+reversão é voltar `data/` e `docs/` ao último estado conferido e
+republicar, mantendo a errata no histórico em vez de fingir que o
+erro não existiu.
+
+O estado vive em nota datada única no repositório, com fato
+confirmado na fonte oficial, decisão, próxima ação e hora da
+próxima atualização. Fecha com dashboard ao vivo batendo com o
+balanço oficial e validação verde no CI.
