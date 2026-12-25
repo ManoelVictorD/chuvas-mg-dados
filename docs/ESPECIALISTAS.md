@@ -79,3 +79,44 @@ Nenhum arquivo de código, UI ou dado foi alterado nesta passada.
 ## Veredito ESP-20 em 2026-12-23 (frente RUNBOOK-B)
 
 ESP-20 PASSA em 2026-12-23: runbook generico substituido por roteiro especifico do chuvas-mg-dados, com sintomas de divergencia DuckDB e Polars e painel velho, comandos reais build_dataset.py, analyze.py, render_report.py e render_dashboard.py na ordem, rollback de dado e painel juntos e limiar de 1% do docs/SLO.md. Evidencia: docs/RUNBOOK.md neste commit e CI do HEAD.
+
+## Passada ESP-08 a ESP-14 de 2026-12-25 (baseline A175)
+
+HEAD base conferido ao vivo antes da aplicação:
+`b2bc9a232932af1acb415dd21924409417bc35ed`. Produto: análise reproduzível do período chuvoso em Minas Gerais, com dashboard estático. N/A só por superfície
+inexistente nomeada na própria linha; nenhum repositório pulado.
+
+| Disciplina | Veredito | Decisão e evidência |
+|---|---|---|
+| ESP-08 | N/A | sem aplicativo desktop e sem shell.openExternal; é pipeline de dados com dashboard estático |
+| ESP-09 | N/A | sem firmware, dispositivo ou produto IoT; lê dados públicos já publicados |
+| ESP-10 | PASSA | seção de comando de incidente acrescentada em INCIDENT-RESPONSE.md |
+| ESP-11 | N/A | sem servidor próprio, host virtual, link absoluto gerado, cache compartilhado ou redefinição de senha; dashboard estático no GitHub Pages |
+| ESP-12 | PASSA | linha de base por ajuste registrada nesta seção e conferida contra docs/index.html e src/chuvas_mg_dados/validate.py |
+| ESP-13 | PASSA | PRIVACY.md ganhou direitos do art. 18, canal, gratuidade e registro; dado público agregado sem identificador declarado |
+| ESP-14 | PASSA | tests/test_tabela_decisao_esp14.py executa 8/8 colunas viáveis de validar_balancos |
+
+Referências: ESP-08 Electron, abertura externa validada só para
+protocolo e destino nomeados. ESP-09 ETSI EN 303 645, item 5.2,
+política pública de divulgação de vulnerabilidade de IoT. ESP-10
+Google SRE Workbook, comando de incidente com papéis nomeados.
+ESP-11 OWASP WSTG-INPV-17, injeção no cabeçalho Host. ESP-12 NIST
+SSDF PW.9, configuração segura por padrão. ESP-13 LGPD art. 18,
+direitos do titular sem custo. ESP-14 ISTQB, item 4.2.3, tabela de
+decisão com cobertura medida pelas colunas viáveis.
+
+### Linha de base de configuração segura por padrão (ESP-12)
+
+Conferida contra o código neste HEAD. Ajuste que sair desta linha
+exige atualizar esta tabela na mesma passada.
+
+| Ajuste | Valor padrão neste produto | Por que é o padrão seguro |
+|---|---|---|
+| Rede e embutimento | CSP do dashboard com default-src 'none', script-src e style-src 'self', base-uri 'none' e form-action 'none' | página não chama rede nem aceita formulário ou base trocada |
+| Contrato de dados | validação reprova o build com coluna ausente, nulo em campo obrigatório, data fora da janela de 2024 a 2026, chave duplicada ou enum fora da lista | dado ruim para a publicação, nunca segue disfarçado |
+| Fontes | toda fonte usada precisa existir em fontes.csv com URL https, host com domínio e sem credencial embutida | número sem fonte nomeada não entra |
+| Divergência | a_verificar.csv é registro de divergência e nunca é usado como fato | alegação não conferida não vira número publicado |
+
+### Tabela de decisão (ESP-14)
+
+validar_balancos em src/chuvas_mg_dados/validate.py: condições data válida na janela, data duplicada, contagem negativa ou não inteira, mortes acumuladas diminuindo e municípios em emergência diminuindo. Colunas viáveis exercidas: 8 de 8 (série válida, cada falha isolada, falhas combinadas, campo opcional ausente aceito e série fora de ordem conferida pela data). Cobertura medida: 8/8 colunas executadas em tests/test_tabela_decisao_esp14.py.
