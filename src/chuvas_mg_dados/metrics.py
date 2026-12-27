@@ -31,6 +31,8 @@ def _int(valor) -> int | None:
     try:
         return int(valor)
     except (TypeError, ValueError):
+        # Não é inteiro direto: cai para a leitura como número decimal
+        # logo abaixo, que rejeita com erro claro se também falhar.
         pass
     try:
         numero = float(valor)

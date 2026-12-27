@@ -120,3 +120,28 @@ exige atualizar esta tabela na mesma passada.
 ### Tabela de decisão (ESP-14)
 
 validar_balancos em src/chuvas_mg_dados/validate.py: condições data válida na janela, data duplicada, contagem negativa ou não inteira, mortes acumuladas diminuindo e municípios em emergência diminuindo. Colunas viáveis exercidas: 8 de 8 (série válida, cada falha isolada, falhas combinadas, campo opcional ausente aceito e série fora de ordem conferida pela data). Cobertura medida: 8/8 colunas executadas em tests/test_tabela_decisao_esp14.py.
+
+## ESP-15 a ESP-21 (2026-12-27)
+
+- ESP-15 N/A: dashboard, fontes, metodologia e relatório desenham
+  mapa e gráfico em vetor e texto. As únicas tags de imagem do
+  repositório são payload de teste de escape num script de QA, não
+  conteúdo. Sem raster de conteúdo, não há `srcset` honesto.
+- ESP-16 PASSA: cada página tem título próprio e descritivo,
+  dashboard, fontes, metodologia e relatório de Chuvas em MG 2026,
+  conferidos um a um nos arquivos HTML.
+- ESP-17 PASSA: varredura de `except` com `pass` e captura vazia
+  fora de teste. O único caso, em `metrics.py`, ganhou a explicação
+  no lugar: o valor que não é inteiro direto cai para a leitura
+  decimal logo abaixo, que rejeita com erro claro se falhar.
+- ESP-18 PASSA, criado nesta passada: `.env.example` lista
+  `CHROMIUM_EXECUTABLE` e `ESP14_ROOT` da ferramenta de QA e explica
+  que `SITE` nasce dentro do workflow de uptime. Sem valor real.
+- ESP-19 PASSA, conferido no conteúdo do `ci.yml`: revisão de
+  dependência em pull request, action por SHA completo e
+  `fail-on-severity: high`.
+- ESP-20 PASSA: critério de acordar alguém no `docs/SLO.md` exigindo
+  prova, página fora do ar confirmada ou número publicado quebrado.
+- ESP-21 N/A: a análise é agregação determinística de registro de
+  chuva por município, sem treino de modelo. Sem treino e sem
+  serviço, a validação cruzada de esquema não se aplica.
